@@ -7099,7 +7099,8 @@
         });
       }
 
-      function closeShareSheet() {
+      function closeShareSheet(opts) {
+        const isInstant = Boolean(opts && opts.instant === true);
         setAdBannerSuppressed('shareSheet', false);
         invalidatePrewarmedCapture('instaReceiptCaptureBox');
         shareBackdrop.classList.remove('opacity-100');
@@ -7110,12 +7111,17 @@
         }
         shareContent.classList.remove('translate-y-0');
         shareContent.classList.add('translate-y-full');
-        setTimeout(() => {
+        const finalizeHide = () => {
           shareSheet.classList.add('hidden');
           shareContent.classList.remove('hidden');
           const receiptOnlyCloseWrap = document.getElementById('receiptOnlyCloseWrap');
           if (receiptOnlyCloseWrap) receiptOnlyCloseWrap.classList.add('hidden');
-        }, 280);
+        };
+        if (isInstant) {
+          finalizeHide();
+        } else {
+          setTimeout(finalizeHide, 280);
+        }
       }
 
       document.getElementById('openShareSheetBtn').addEventListener('click', () => {
@@ -7136,22 +7142,15 @@
       document.getElementById('closeShareSheetBtn').addEventListener('click', closeShareSheet);
       shareBackdrop.addEventListener('click', closeShareSheet);
 
-      // 상단 플로팅 영수증 내의 투표 버튼 또는 하단 [🗳️ 실시간 투표판] 배너 클릭 시 투표 화면으로 이동
-      document.getElementById('actionOpenPollScreenBtn').addEventListener('click', () => {
+      // 상단 플로팅 영수증 내의 투표 버튼 또는 하단 [🗳️ 실시간 투표판] 배너 클릭 시 투표 화면으로 즉시 이동 (0ms)
+      const goPollInstant = () => {
         triggerHaptic(15, true);
-        closeShareSheet();
-        setTimeout(() => switchScreen('poll'), 260);
-      });
-      document.getElementById('instaGoPollBtnA').addEventListener('click', () => {
-        triggerHaptic(15, true);
-        closeShareSheet();
-        setTimeout(() => switchScreen('poll'), 250);
-      });
-      document.getElementById('instaGoPollBtnB').addEventListener('click', () => {
-        triggerHaptic(15, true);
-        closeShareSheet();
-        setTimeout(() => switchScreen('poll'), 250);
-      });
+        closeShareSheet({ instant: true });
+        switchScreen('poll', { instant: true });
+      };
+      document.getElementById('actionOpenPollScreenBtn').addEventListener('click', goPollInstant);
+      document.getElementById('instaGoPollBtnA').addEventListener('click', goPollInstant);
+      document.getElementById('instaGoPollBtnB').addEventListener('click', goPollInstant);
 
       // 1) [카카오톡 투표]: 원래의 깔끔한 투표 링크 요약 카드(URL) 전송
       document.getElementById('actionShareKakaoImmediateBtn').addEventListener('click', async () => {
