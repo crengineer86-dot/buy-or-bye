@@ -282,13 +282,20 @@
       top: calc(1rem + var(--safe-top));
     }
 
-    /* 공유 링크(?room=...) 진입 시 메인 화면 깜빡임 및 초기 플레이스홀더 밀림 방지 */
+    /* 공유 링크(?room=...) 진입 시 폰트·실시간 득표 준비 완료 후 한 번에 부드럽게 표시 (움찔·재정렬 0%) */
     html.boot-poll-entry #mainAppView {
       display: none !important;
     }
     html.boot-poll-entry #friendPollView {
       display: flex !important;
-      visibility: hidden;
+      opacity: 0 !important;
+    }
+    html.boot-poll-entry #pollBuyBar,
+    html.boot-poll-entry #pollByeBar {
+      transition: none !important;
+    }
+    #friendPollView {
+      transition: opacity 0.16s ease-out;
     }
     #friendPollView .tabular-nums {
       font-variant-numeric: tabular-nums;
@@ -2200,6 +2207,17 @@
       }
 
       let editingCommentId = null;
+      let firstRoomSyncResolver = null;
+      const firstRoomSyncPromise = new Promise((resolve) => {
+        firstRoomSyncResolver = resolve;
+      });
+      function markFirstRoomSyncDone() {
+        if (firstRoomSyncResolver) {
+          const fn = firstRoomSyncResolver;
+          firstRoomSyncResolver = null;
+          fn();
+        }
+      }
 
       function detachRoomListener() {
         if (activeRoomRef && activeRoomHandler) {
@@ -2218,7 +2236,10 @@
         detachRoomListener();
         const ref = rtdb.ref(targetPath);
         const handler = (snapshot) => {
-          if (!snapshot.exists()) return;
+          if (!snapshot.exists()) {
+            markFirstRoomSyncDone();
+            return;
+          }
           const val = snapshot.val() || {};
           state.pollBuyVotes = Math.max(0, Number(val.buy) || 0);
           state.pollByeVotes = Math.max(0, Number(val.bye) || 0);
@@ -2275,10 +2296,14 @@
           } else {
             renderPollAndVerdict();
           }
+          markFirstRoomSyncDone();
         };
         activeRoomRef = ref;
         activeRoomHandler = handler;
-        ref.on('value', handler);
+        ref.on('value', handler, (err) => {
+          console.warn('RTDB room listener error:', err);
+          markFirstRoomSyncDone();
+        });
       }
 
       function getCurrentRoomMetadata() {
@@ -3053,7 +3078,7 @@
       }
 
       // 화면 전환 제어 ('main' | 'poll' | 'verdict')
-      function switchScreen(viewName, { instant = false } = {}) {
+      function switchScreen(viewName, { instant = false, keepBootMask = false } = {}) {
         const mainView = document.getElementById('mainAppView');
         const pollView = document.getElementById('friendPollView');
         const verdictView = document.getElementById('finalVerdictView');
@@ -3079,7 +3104,9 @@
         } else {
           mainView.classList.remove('hidden');
         }
-        document.documentElement.classList.remove('boot-poll-entry');
+        if (!keepBootMask) {
+          document.documentElement.classList.remove('boot-poll-entry');
+        }
         if (instant) {
           window.scrollTo(0, 0);
         } else {
@@ -7212,7 +7239,22 @@
       attachRoomListener(ensureRoomId());
       initKakaoSdkIfConfigured();
       if (openedFromSharedLink) {
-        switchScreen('poll', { instant: true });
+        switchScreen('poll', { instant: true, keepBootMask: true });
+        (async function revealSharedPollWhenReady() {
+          const fontsReady = (document.fonts && document.fonts.ready)
+            ? document.fonts.ready.catch(() => {})
+            : Promise.resolve();
+          const roomReady = rtdb ? firstRoomSyncPromise : Promise.resolve();
+          await Promise.race([
+            Promise.all([fontsReady, roomReady]),
+            new Promise((resolve) => setTimeout(resolve, 750))
+          ]);
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              document.documentElement.classList.remove('boot-poll-entry');
+            });
+          });
+        })();
       } else {
         document.documentElement.classList.remove('boot-poll-entry');
       }
