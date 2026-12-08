@@ -9,11 +9,11 @@ on:
       version_code:
         description: 'Android versionCode (integer, must increase for each Play Console release)'
         required: false
-        default: '7'
+        default: '8'
       version_name:
-        description: 'Android versionName (e.g. 1.0.2)'
+        description: 'Android versionName (e.g. 1.0.3)'
         required: false
-        default: '1.0.2'
+        default: '1.0.3'
 
 jobs:
   build-aab:
@@ -23,8 +23,8 @@ jobs:
     env:
       APP_ID: com.buyorbye.app
       APP_NAME: 살까말까 판독기
-      VERSION_CODE: ${{ github.event.inputs.version_code || '7' }}
-      VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.2' }}
+      VERSION_CODE: ${{ github.event.inputs.version_code || '8' }}
+      VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.3' }}
 
     steps:
       - name: Check Required Signing Secrets
@@ -99,7 +99,7 @@ jobs:
         if: steps.check-secrets.outputs.ready == 'true'
         run: |
           npm init -y
-          npm install @capacitor/core@^6.2.0 @capacitor/cli@^6.2.0 @capacitor/android@^6.2.0 @capacitor/filesystem@^6.0.0 @capacitor/share@^6.0.0 @capacitor/haptics@^6.0.0
+          npm install @capacitor/core@^6.2.0 @capacitor/cli@^6.2.0 @capacitor/android@^6.2.0 @capacitor/filesystem@^6.0.0 @capacitor/share@^6.0.0 @capacitor/haptics@^6.0.0 @capacitor-community/admob@^6.0.0
           cat << 'EOF' > capacitor.config.json
           {
             "appId": "com.buyorbye.app",
@@ -176,8 +176,17 @@ jobs:
                   count=1,
               )
 
+          if "com.google.android.gms.ads.APPLICATION_ID" not in manifest:
+              manifest = manifest.replace(
+                  "</application>",
+                  '        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-6043260345107225~6812652406" />\n    </application>',
+                  1,
+              )
+
           manifest_path.write_text(manifest, encoding="utf-8")
-          assert "com.google.android.gms.permission.AD_ID" in manifest_path.read_text(encoding="utf-8"), "AD_ID permission missing!"
+          final_manifest = manifest_path.read_text(encoding="utf-8")
+          assert "com.google.android.gms.permission.AD_ID" in final_manifest, "AD_ID permission missing!"
+          assert "ca-app-pub-6043260345107225~6812652406" in final_manifest, "AdMob APPLICATION_ID missing!"
 
           # 2. strings.xml
           strings_path = Path("android/app/src/main/res/values/strings.xml")
