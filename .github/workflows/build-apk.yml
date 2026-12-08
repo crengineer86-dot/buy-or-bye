@@ -52,7 +52,7 @@ jobs:
       - name: Initialize Capacitor and Add Android Platform
         run: |
           npm init -y
-          npm install @capacitor/core@^6.2.0 @capacitor/cli@^6.2.0 @capacitor/android@^6.2.0 @capacitor/filesystem@^6.0.0 @capacitor/share@^6.0.0 @capacitor/haptics@^6.0.0
+          npm install @capacitor/core@^6.2.0 @capacitor/cli@^6.2.0 @capacitor/android@^6.2.0 @capacitor/filesystem@^6.0.0 @capacitor/share@^6.0.0 @capacitor/haptics@^6.0.0 @capacitor-community/admob@^6.0.0
           cat << 'EOF' > capacitor.config.json
           {
             "appId": "com.buyorbye.app",
@@ -118,6 +118,13 @@ jobs:
                   '<application android:usesCleartextTraffic="true"',
                   manifest,
                   count=1,
+              )
+
+          if "com.google.android.gms.ads.APPLICATION_ID" not in manifest:
+              manifest = manifest.replace(
+                  "</application>",
+                  '        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-6043260345107225~6812652406" />\n    </application>',
+                  1,
               )
 
           manifest_path.write_text(manifest, encoding="utf-8")
