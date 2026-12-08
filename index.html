@@ -5888,13 +5888,13 @@
         successToast = '💬 카카오톡 공유 창을 열고 있어요!'
       }) {
         const cleanTargetUrl = targetUrl || 'https://crengineer86-dot.github.io/buy-or-bye/';
-        const defaultThumbUrl = 'https://crengineer86-dot.github.io/buy-or-bye/og-icon-v5.png?v=8';
+        const defaultThumbUrl = 'https://crengineer86-dot.github.io/buy-or-bye/kakao-share-banner.png?v=1';
         const fallbackText = shareText || description || title;
 
         // 투표 링크 클립보드 동시 복사
         copyTextToClipboard(cleanTargetUrl);
 
-        // 1) Kakao JS SDK가 초기화된 경우: 깔끔한 1200x630 대표 배너 + 버튼이 달린 피드형 요약 카드 전송
+        // 1) Kakao JS SDK가 초기화된 경우: 가로 2:1(800x400) 전용 배너 + 버튼이 달린 피드형 요약 카드 전송
         if (initKakaoSdkIfConfigured() && window.Kakao.Share) {
           try {
             window.Kakao.Share.sendDefault({
@@ -5903,8 +5903,8 @@
                 title,
                 description,
                 imageUrl: defaultThumbUrl,
-                imageWidth: 1200,
-                imageHeight: 630,
+                imageWidth: 800,
+                imageHeight: 400,
                 link: {
                   mobileWebUrl: cleanTargetUrl,
                   webUrl: cleanTargetUrl
@@ -7083,8 +7083,8 @@
           ]);
           await shareKakaoFeedCard({
             canvas: null,
-            title: '💸 [살까 말까 판독기] 지름신 팩폭 영수증 도착',
-            description: '🔥 질러라! vs 🛑 참아라! 내 통장 살릴지 죽일지 투표 요청!',
+            title: `💸 [${displayName}] ${formatNumber(state.itemPrice)}원 살까 말까?`,
+            description: '🔥 질러라 vs 🛑 참아라! 내 통장 투표 요청',
             shareText: kakaoShareText,
             targetUrl: shareUrl,
             buttonTitle: '투표하러 가기',
