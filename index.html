@@ -33,7 +33,8 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
+  <link rel="preload" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" /></noscript>
   <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" media="print" onload="this.media='all'" />
   <script>
     if (/[?&]room=/.test(window.location.search)) {
@@ -46,9 +47,9 @@
   <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <!-- html-to-image (비차단) -->
   <script defer src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
-  <!-- Firebase Compat SDK (App + Realtime Database) -->
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <!-- Firebase Compat SDK (비차단 지연 로딩 — 첫 화면 즉시 표시 후 자동 연결) -->
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <!-- Kakao JavaScript SDK v2 (비차단) -->
   <script defer src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" crossorigin="anonymous"></script>
 
@@ -2106,16 +2107,21 @@
       };
 
       let rtdb = null;
-      if (typeof firebase !== 'undefined' && typeof firebase.initializeApp === 'function') {
-        try {
-          const fbApp = firebase.apps && firebase.apps.length > 0
-            ? firebase.app()
-            : firebase.initializeApp(firebaseConfig);
-          rtdb = fbApp.database();
-        } catch (fbErr) {
-          console.error('Firebase RTDB init error:', fbErr);
+      function initFirebaseRtdbIfReady() {
+        if (rtdb) return rtdb;
+        if (typeof firebase !== 'undefined' && typeof firebase.initializeApp === 'function' && typeof firebase.database === 'function') {
+          try {
+            const fbApp = firebase.apps && firebase.apps.length > 0
+              ? firebase.app()
+              : firebase.initializeApp(firebaseConfig);
+            rtdb = fbApp.database();
+          } catch (fbErr) {
+            console.error('Firebase RTDB init error:', fbErr);
+          }
         }
+        return rtdb;
       }
+      initFirebaseRtdbIfReady();
 
       const PUBLIC_WEB_URL = 'https://crengineer86-dot.github.io/buy-or-bye/';
       let activeRoomRef = null;
@@ -2229,6 +2235,7 @@
       }
 
       function attachRoomListener(roomId) {
+        initFirebaseRtdbIfReady();
         if (!rtdb || !roomId) return;
         const targetPath = `rooms/${roomId}`;
         if (activeRoomRef && activeRoomRef.key === roomId && activeRoomHandler) {
@@ -2331,6 +2338,7 @@
       }
 
       function prewarmRoomSync(roomId) {
+        initFirebaseRtdbIfReady();
         if (!rtdb || !roomId) return Promise.resolve(false);
         const key = getRoomSyncCacheKey(roomId);
         if (prewarmedRoomSyncPromise && prewarmedRoomSyncKey === key) {
@@ -2342,6 +2350,7 @@
       }
 
       async function ensureRoomCreatedInDb(roomId) {
+        initFirebaseRtdbIfReady();
         if (!rtdb || !roomId) return false;
         try {
           const meta = getCurrentRoomMetadata();
@@ -7261,6 +7270,10 @@
       renderHistory(false);
       updateHistoryCollapseUI();
       attachRoomListener(ensureRoomId());
+      window.addEventListener('DOMContentLoaded', () => {
+        initFirebaseRtdbIfReady();
+        attachRoomListener(ensureRoomId());
+      });
       window.addEventListener('load', () => {
         initKakaoSdkIfConfigured();
       });
@@ -7273,7 +7286,7 @@
                 document.fonts.load('800 18px Pretendard').catch(() => {})
               ])
             : Promise.resolve();
-          const roomReady = rtdb ? firstRoomSyncPromise : Promise.resolve();
+          const roomReady = firstRoomSyncPromise;
           await Promise.race([
             Promise.all([fontsReady, roomReady]),
             new Promise((resolve) => setTimeout(resolve, 350))
@@ -7317,24 +7330,27 @@
         syncAdMobBannerVisibility();
       }
 
-      (async function initAdMobBanner() {
-        try {
-          const AdMob = window.Capacitor?.Plugins?.AdMob;
-          if (!AdMob) return;
-          await AdMob.initialize({ initializeForTesting: false });
-          await AdMob.showBanner({
-            adId: 'ca-app-pub-6043260345107225/7400413526',
-            adSize: 'BANNER',
-            position: 'BOTTOM_CENTER',
-            margin: 0,
-            isTesting: false
-          });
-          adMobBannerActive = true;
-          syncAdMobBannerVisibility();
-        } catch (e) {
-          console.warn('AdMob init skipped:', e);
-        }
-      })();
+      function startAdMobBanner() {
+        (async function initAdMobBanner() {
+          try {
+            const AdMob = window.Capacitor?.Plugins?.AdMob;
+            if (!AdMob) return;
+            await AdMob.initialize({ initializeForTesting: false });
+            await AdMob.showBanner({
+              adId: 'ca-app-pub-6043260345107225/7400413526',
+              adSize: 'BANNER',
+              position: 'BOTTOM_CENTER',
+              margin: 0,
+              isTesting: false
+            });
+            adMobBannerActive = true;
+            syncAdMobBannerVisibility();
+          } catch (e) {
+            console.warn('AdMob init skipped:', e);
+          }
+        })();
+      }
+      setTimeout(startAdMobBanner, 450);
     })();
   </script>
 </body>
