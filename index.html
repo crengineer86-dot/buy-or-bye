@@ -29,11 +29,12 @@
   <meta name="twitter:title" content="💸 [살까 말까 판독기] 지름신 팩폭 영수증 도착" />
   <meta name="twitter:description" content="🔥 질러라! vs 🛑 참아라! 내 통장 살릴지 죽일지 투표 요청!" />
   <meta name="twitter:image" content="https://crengineer86-dot.github.io/buy-or-bye/og-icon-v5.png?v=8" />
-  <!-- Pretendard & Nanum Pen Script (손글씨) Font -->
+  <!-- Pretendard (Dynamic Subset 초고속 로딩) & Nanum Pen Script (비차단 지연 로딩) -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" />
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
+  <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" media="print" onload="this.media='all'" />
   <script>
     if (/[?&]room=/.test(window.location.search)) {
       document.documentElement.classList.add('boot-poll-entry');
@@ -41,15 +42,15 @@
   </script>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Canvas Confetti -->
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <!-- html-to-image (네이티브 브라우저 렌더링 기반 1:1 무왜곡 캡처) -->
-  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
+  <!-- Canvas Confetti (비차단) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- html-to-image (비차단) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
   <!-- Firebase Compat SDK (App + Realtime Database) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-  <!-- Kakao JavaScript SDK v2 (카카오톡 클릭형 피드 카드 공유) -->
-  <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" crossorigin="anonymous"></script>
+  <!-- Kakao JavaScript SDK v2 (비차단) -->
+  <script defer src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" crossorigin="anonymous"></script>
 
   <script>
     tailwind.config = {
@@ -7237,22 +7238,25 @@
       renderHistory(false);
       updateHistoryCollapseUI();
       attachRoomListener(ensureRoomId());
-      initKakaoSdkIfConfigured();
+      window.addEventListener('load', () => {
+        initKakaoSdkIfConfigured();
+      });
       if (openedFromSharedLink) {
         switchScreen('poll', { instant: true, keepBootMask: true });
         (async function revealSharedPollWhenReady() {
-          const fontsReady = (document.fonts && document.fonts.ready)
-            ? document.fonts.ready.catch(() => {})
+          const fontsReady = (document.fonts && typeof document.fonts.load === 'function')
+            ? Promise.all([
+                document.fonts.load('700 16px Pretendard').catch(() => {}),
+                document.fonts.load('800 18px Pretendard').catch(() => {})
+              ])
             : Promise.resolve();
           const roomReady = rtdb ? firstRoomSyncPromise : Promise.resolve();
           await Promise.race([
             Promise.all([fontsReady, roomReady]),
-            new Promise((resolve) => setTimeout(resolve, 750))
+            new Promise((resolve) => setTimeout(resolve, 350))
           ]);
           requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              document.documentElement.classList.remove('boot-poll-entry');
-            });
+            document.documentElement.classList.remove('boot-poll-entry');
           });
         })();
       } else {
