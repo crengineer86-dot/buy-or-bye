@@ -6100,7 +6100,10 @@
             await ensureReceiptPaperPreloaded();
           }
 
-          const blob = await window.htmlToImage.toBlob(targetEl, {
+          const rect = targetEl.getBoundingClientRect();
+          const captureW = Math.ceil(rect.width);
+          const captureH = Math.ceil(rect.height);
+          const captureOptions = {
             pixelRatio: 2.5,
             cacheBust: false,
             style: {
@@ -6108,7 +6111,15 @@
               margin: '0'
             },
             filter: (node) => !(node && typeof node.hasAttribute === 'function' && node.hasAttribute('data-capture-ignore'))
-          });
+          };
+          if (captureW > 0 && captureH > 0) {
+            captureOptions.width = captureW;
+            captureOptions.height = captureH;
+            captureOptions.style.width = `${rect.width}px`;
+            captureOptions.style.height = `${rect.height}px`;
+          }
+
+          const blob = await window.htmlToImage.toBlob(targetEl, captureOptions);
           return blob;
         } catch (captureErr) {
           console.warn(`htmlToImage capture failed on ${targetId}:`, captureErr);
@@ -6331,8 +6342,8 @@
           ctx.strokeStyle = '#DBEAFE';
           ctx.stroke();
 
-          const rightLabelEl = document.getElementById('modalRightMetricLabel');
-          const rightValueEl = document.getElementById('modalRightMetricValue');
+          const rightLabelEl = document.getElementById('modalMetricRightTitle');
+          const rightValueEl = document.getElementById('modalGoalPct');
           const rightTitle = (isReportMode && rightLabelEl && rightLabelEl.textContent.trim()) || '목표 달성률';
           const rightValue = (isReportMode && rightValueEl && rightValueEl.textContent.trim()) || goalPctText;
           ctx.font = `700 11.5px ${CANVAS_FONT_FAMILY}`;
