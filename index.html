@@ -5875,32 +5875,17 @@
         // 투표 링크 클립보드 동시 복사
         copyTextToClipboard(cleanTargetUrl);
 
-        // 1) Kakao JS SDK가 초기화된 경우: 버튼이 달린 피드형 요약 카드 전송 (아이템 영역 썸네일 우선 업로드)
+        // 1) Kakao JS SDK가 초기화된 경우: 깔끔한 1200x630 대표 배너 + 버튼이 달린 피드형 요약 카드 전송
         if (initKakaoSdkIfConfigured() && window.Kakao.Share) {
           try {
-            let thumbnailUrl = defaultThumbUrl;
-            try {
-              const itemSectionBlob = await captureCardBlobWithHtmlToImage('instaItemSection', { forceFresh: true }).catch(() => null);
-              const thumbSource = itemSectionBlob || canvas;
-              if (thumbSource) {
-                const blob = (typeof Blob !== 'undefined' && thumbSource instanceof Blob) ? thumbSource : await canvasToPngBlob(thumbSource);
-                if (blob && typeof File !== 'undefined' && typeof window.Kakao.Share.uploadImage === 'function') {
-                  const file = new File([blob], fallbackFilename, { type: 'image/png' });
-                  const uploadRes = await window.Kakao.Share.uploadImage({ file: [file] });
-                  if (uploadRes && uploadRes.infos && uploadRes.infos.original && uploadRes.infos.original.url) {
-                    thumbnailUrl = uploadRes.infos.original.url;
-                  }
-                }
-              }
-            } catch (uploadErr) {
-              console.warn('Kakao thumbnail upload fallback to default:', uploadErr);
-            }
             window.Kakao.Share.sendDefault({
               objectType: 'feed',
               content: {
                 title,
                 description,
-                imageUrl: thumbnailUrl,
+                imageUrl: defaultThumbUrl,
+                imageWidth: 1200,
+                imageHeight: 630,
                 link: {
                   mobileWebUrl: cleanTargetUrl,
                   webUrl: cleanTargetUrl
@@ -7078,8 +7063,8 @@
           ]);
           await shareKakaoFeedCard({
             canvas: null,
-            title: '[살까 말까 팩폭 영수증]',
-            description: `👉 아이템: ${displayName} (${formatNumber(state.itemPrice)}원 / ${effortLabel})`,
+            title: `💸 ${displayName} (${formatNumber(state.itemPrice)}원) 살까 말까?`,
+            description: `🔥 ${effortLabel} · 질러라 vs 참아라 지금 투표해 주세요!`,
             shareText: kakaoShareText,
             targetUrl: shareUrl,
             buttonTitle: '투표하러 가기',
