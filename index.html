@@ -2277,6 +2277,25 @@
         };
       }
 
+      let prewarmedRoomSyncKey = '';
+      let prewarmedRoomSyncPromise = null;
+
+      function getRoomSyncCacheKey(roomId) {
+        const meta = getCurrentRoomMetadata();
+        return `${roomId}|${meta.item}|${meta.price}|${meta.period}|${meta.wage}|${meta.cat}|${meta.mode}|${meta.allow}|${meta.photo ? meta.photo.length : 0}`;
+      }
+
+      function prewarmRoomSync(roomId) {
+        if (!rtdb || !roomId) return Promise.resolve(false);
+        const key = getRoomSyncCacheKey(roomId);
+        if (prewarmedRoomSyncPromise && prewarmedRoomSyncKey === key) {
+          return prewarmedRoomSyncPromise;
+        }
+        prewarmedRoomSyncKey = key;
+        prewarmedRoomSyncPromise = ensureRoomCreatedInDb(roomId).catch(() => false);
+        return prewarmedRoomSyncPromise;
+      }
+
       async function ensureRoomCreatedInDb(roomId) {
         if (!rtdb || !roomId) return false;
         try {
@@ -6979,6 +6998,7 @@
             shareContent.classList.remove('translate-y-full');
             shareContent.classList.add('translate-y-0');
             prewarmCapture('instaReceiptCaptureBox');
+            prewarmRoomSync(ensureRoomId());
           }
         });
       }
@@ -7058,8 +7078,8 @@
 
         try {
           await Promise.race([
-            ensureRoomCreatedInDb(roomId),
-            new Promise((resolve) => setTimeout(resolve, 2500))
+            prewarmRoomSync(roomId),
+            new Promise((resolve) => setTimeout(resolve, 800))
           ]);
           await shareKakaoFeedCard({
             canvas: null,
@@ -7097,8 +7117,8 @@
           const [receiptCanvas] = await Promise.all([
             createReceiptCanvas(),
             Promise.race([
-              ensureRoomCreatedInDb(roomId),
-              new Promise((resolve) => setTimeout(resolve, 2500))
+              prewarmRoomSync(roomId),
+              new Promise((resolve) => setTimeout(resolve, 800))
             ])
           ]);
           await saveOrShareCanvasImage(receiptCanvas, {
@@ -7146,6 +7166,7 @@
       renderHistory(false);
       updateHistoryCollapseUI();
       attachRoomListener(ensureRoomId());
+      initKakaoSdkIfConfigured();
       if (openedFromSharedLink) {
         switchScreen('poll');
       }
