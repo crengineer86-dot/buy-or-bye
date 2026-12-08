@@ -5199,6 +5199,7 @@
       }
 
       function openWageSheet() {
+        setAdBannerSuppressed('wageSheet', true);
         hourlyInput.value = formatNumber(state.hourlyWage || 10000);
         monthlyInput.value = formatNumber(state.monthlySalary || 2500000);
         if (allowanceInput) {
@@ -5216,6 +5217,7 @@
       }
 
       function closeWageSheet() {
+        setAdBannerSuppressed('wageSheet', false);
         wageBackdrop.classList.remove('opacity-100');
         wageBackdrop.classList.add('opacity-0');
         wageContent.classList.remove('translate-y-0');
@@ -5344,6 +5346,7 @@
       let currentLevelModalMode = 'certificate';
 
       function openLevelUpModal(isLevelUp = false, modalMode = 'certificate') {
+        setAdBannerSuppressed('levelUpModal', true);
         currentLevelModalMode = modalMode === 'report' ? 'report' : 'certificate';
         const isReportMode = currentLevelModalMode === 'report';
 
@@ -5468,6 +5471,7 @@
       }
 
       function closeLevelUpModal() {
+        setAdBannerSuppressed('levelUpModal', false);
         invalidatePrewarmedCapture('levelCertificateCaptureBox');
         levelBackdrop.classList.remove('opacity-100');
         levelBackdrop.classList.add('opacity-0');
@@ -5715,6 +5719,7 @@
 
       function openImageSaveFallbackModal(dataUrl, blob, filename, shareTitle, shareText) {
         if (!imageSaveFallbackModal || !imageSaveFallbackPreviewImg) return;
+        setAdBannerSuppressed('imageSaveFallbackModal', true);
         fallbackImagePayload = { dataUrl, blob, filename, shareTitle, shareText };
         imageSaveFallbackPreviewImg.src = dataUrl;
         imageSaveFallbackModal.classList.remove('hidden');
@@ -5728,6 +5733,7 @@
 
       function closeImageSaveFallbackModal() {
         if (!imageSaveFallbackModal) return;
+        setAdBannerSuppressed('imageSaveFallbackModal', false);
         imageSaveFallbackBackdrop.classList.remove('opacity-100');
         imageSaveFallbackBackdrop.classList.add('opacity-0');
         imageSaveFallbackContent.classList.remove('scale-100', 'opacity-100');
@@ -6735,6 +6741,7 @@
       }
 
       function openLevelGuideModal() {
+        setAdBannerSuppressed('levelGuideModal', true);
         renderLevelGuideList();
         levelGuideModal.classList.remove('hidden');
         requestAnimationFrame(() => {
@@ -6751,6 +6758,7 @@
       }
 
       function closeLevelGuideModal() {
+        setAdBannerSuppressed('levelGuideModal', false);
         levelGuideBackdrop.classList.remove('opacity-100');
         levelGuideBackdrop.classList.add('opacity-0');
         levelGuideContent.classList.remove('scale-100', 'opacity-100');
@@ -6979,6 +6987,7 @@
       }
 
       function openCategoryReportModal() {
+        setAdBannerSuppressed('categoryReportModal', true);
         renderCategoryReportModal();
         categoryReportModal.classList.remove('hidden');
         requestAnimationFrame(() => {
@@ -6990,6 +6999,7 @@
       }
 
       function closeCategoryReportModal() {
+        setAdBannerSuppressed('categoryReportModal', false);
         categoryReportBackdrop.classList.remove('opacity-100');
         categoryReportBackdrop.classList.add('opacity-0');
         categoryReportContent.classList.remove('scale-100', 'opacity-100');
@@ -7058,6 +7068,7 @@
       }
 
       function openShareSheet({ receiptOnly = false } = {}) {
+        setAdBannerSuppressed('shareSheet', true);
         renderAll();
         updateReceiptMetaTimestamp();
         const receiptOnlyCloseWrap = document.getElementById('receiptOnlyCloseWrap');
@@ -7087,6 +7098,7 @@
       }
 
       function closeShareSheet() {
+        setAdBannerSuppressed('shareSheet', false);
         invalidatePrewarmedCapture('instaReceiptCaptureBox');
         shareBackdrop.classList.remove('opacity-100');
         shareBackdrop.classList.add('opacity-0');
@@ -7274,7 +7286,37 @@
         document.documentElement.classList.remove('boot-poll-entry');
       }
 
-      // Google AdMob 실제 하단 배너 광고 실행 (안드로이드 앱 환경에서만 동작)
+      // Google AdMob 실제 하단 배너 광고 실행 및 모달/바텀시트 겹침 방지 제어 (안드로이드 앱 환경에서만 동작)
+      let adMobBannerActive = false;
+      let adMobBannerHidden = false;
+      const adMobBannerSuppressors = new Set();
+
+      async function syncAdMobBannerVisibility() {
+        try {
+          const AdMob = window.Capacitor?.Plugins?.AdMob;
+          if (!AdMob || !adMobBannerActive) return;
+          const shouldHide = adMobBannerSuppressors.size > 0;
+          if (shouldHide && !adMobBannerHidden) {
+            adMobBannerHidden = true;
+            await AdMob.hideBanner();
+          } else if (!shouldHide && adMobBannerHidden) {
+            adMobBannerHidden = false;
+            await AdMob.resumeBanner();
+          }
+        } catch (e) {
+          console.warn('AdMob banner visibility sync skipped:', e);
+        }
+      }
+
+      function setAdBannerSuppressed(key, suppressed) {
+        if (suppressed) {
+          adMobBannerSuppressors.add(key);
+        } else {
+          adMobBannerSuppressors.delete(key);
+        }
+        syncAdMobBannerVisibility();
+      }
+
       (async function initAdMobBanner() {
         try {
           const AdMob = window.Capacitor?.Plugins?.AdMob;
@@ -7287,6 +7329,8 @@
             margin: 0,
             isTesting: false
           });
+          adMobBannerActive = true;
+          syncAdMobBannerVisibility();
         } catch (e) {
           console.warn('AdMob init skipped:', e);
         }
