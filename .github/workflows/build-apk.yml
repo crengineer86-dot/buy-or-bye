@@ -367,7 +367,13 @@ jobs:
                   );
                   super.onCreate(savedInstanceState);
 
-                  // Android 15/16 Edge-to-Edge: apply system bars & display cutout insets
+                  // Android Edge-to-Edge (API 24~36): seamless #F8FAFC status/nav bars with dark icons
+                  WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+                  getWindow().setStatusBarColor(Color.TRANSPARENT);
+                  getWindow().setNavigationBarColor(Color.TRANSPARENT);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                      getWindow().setNavigationBarContrastEnforced(false);
+                  }
                   View contentView = findViewById(android.R.id.content);
                   if (contentView != null) {
                       contentView.setBackgroundColor(Color.parseColor("#F8FAFC"));
