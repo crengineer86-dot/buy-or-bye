@@ -920,11 +920,8 @@
           </p>
         </div>
 
-        <!-- Google AdMob 배너 광고 플레이스홀더 영역 (높이 50px) -->
-        <div class="w-full h-[50px] bg-[#F1F5F9] border border-slate-200/80 rounded-xl flex items-center justify-center gap-2 text-[#94A3B8]">
-          <span class="text-[10px] font-extrabold bg-slate-200 text-slate-500 px-1.5 py-0.5 rounded">AD</span>
-          <span class="text-[11.5px] font-semibold">Google AdMob (320x50 Banner Area)</span>
-        </div>
+      <!-- Google AdMob 네이티브 하단 배너용 여백 -->
+        <div class="w-full h-[60px]" aria-hidden="true"></div>
       </main>
     </div>
 
@@ -7116,7 +7113,7 @@
         }
       });
 
-      // 초기 렌더링 및 URL 파라미터(?room=...) 자동 복원 실행
+     // 초기 렌더링 및 URL 파라미터(?room=...) 자동 복원 실행
       const openedFromSharedLink = applyShareUrlParamsOnBoot();
       renderAll();
       renderHistory(false);
@@ -7125,6 +7122,24 @@
       if (openedFromSharedLink) {
         switchScreen('poll');
       }
+
+      // Google AdMob 실제 하단 배너 광고 실행 (안드로이드 앱 환경에서만 동작)
+      (async function initAdMobBanner() {
+        try {
+          const AdMob = window.Capacitor?.Plugins?.AdMob;
+          if (!AdMob) return;
+          await AdMob.initialize({ initializeForTesting: false });
+          await AdMob.showBanner({
+            adId: 'ca-app-pub-6043260345107225/7400413526',
+            adSize: 'BANNER',
+            position: 'BOTTOM_CENTER',
+            margin: 0,
+            isTesting: false
+          });
+        } catch (e) {
+          console.warn('AdMob init skipped:', e);
+        }
+      })();
     })();
   </script>
 </body>
