@@ -114,7 +114,9 @@ jobs:
                 "*.gstatic.com",
                 "cdn.tailwindcss.com",
                 "cdn.jsdelivr.net",
-                "crengineer86-dot.github.io"
+                "crengineer86-dot.github.io",
+                "*.kakao.com",
+                "*.kakaocdn.net"
               ]
             }
           }
@@ -161,6 +163,13 @@ jobs:
               manifest = manifest.replace(
                   "</manifest>",
                   '    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n</manifest>',
+                  1,
+              )
+
+          if "com.kakao.talk" not in manifest:
+              manifest = manifest.replace(
+                  "</manifest>",
+                  '    <queries>\n        <package android:name="com.kakao.talk" />\n    </queries>\n</manifest>',
                   1,
               )
 
@@ -215,6 +224,7 @@ jobs:
           import android.view.View;
           import android.webkit.DownloadListener;
           import android.webkit.JavascriptInterface;
+          import android.webkit.WebResourceRequest;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import androidx.activity.result.ActivityResultLauncher;
@@ -225,6 +235,7 @@ jobs:
           import androidx.core.view.WindowInsetsCompat;
           import androidx.core.view.WindowInsetsControllerCompat;
           import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.BridgeWebViewClient;
           import java.io.ByteArrayOutputStream;
           import java.io.File;
           import java.io.FileOutputStream;
@@ -456,6 +467,46 @@ jobs:
                               if (url != null && url.startsWith("data:image/")) {
                                   galleryBridge.saveImageToGallery(url, "buy_or_bye_" + System.currentTimeMillis() + ".png");
                               }
+                          }
+                      });
+
+                      getBridge().setWebViewClient(new BridgeWebViewClient(getBridge()) {
+                          @Override
+                          public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                              Uri uri = request != null ? request.getUrl() : null;
+                              String url = uri != null ? uri.toString() : "";
+                              if (url.startsWith("intent://")) {
+                                  try {
+                                      Intent intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
+                                      if (intent != null) {
+                                          try {
+                                              startActivity(intent);
+                                              return true;
+                                          } catch (Exception notInstalled) {
+                                              String fallbackUrl = intent.getStringExtra("browser_fallback_url");
+                                              if (fallbackUrl != null && !fallbackUrl.isEmpty()) {
+                                                  view.loadUrl(fallbackUrl);
+                                                  return true;
+                                              }
+                                              String pkg = intent.getPackage();
+                                              if (pkg != null && !pkg.isEmpty()) {
+                                                  startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkg)));
+                                                  return true;
+                                              }
+                                          }
+                                      }
+                                  } catch (Exception ignored) {
+                                  }
+                                  return true;
+                              }
+                              if (url.startsWith("kakaolink://") || url.startsWith("kakaotalk://")) {
+                                  try {
+                                      startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                                  } catch (Exception ignored) {
+                                  }
+                                  return true;
+                              }
+                              return super.shouldOverrideUrlLoading(view, request);
                           }
                       });
                   }

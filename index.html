@@ -5843,7 +5843,7 @@
       }
 
       // 카카오 공유 JavaScript SDK v2 초기화 및 클릭형 피드 카드 전송기
-      const KAKAO_JS_KEY = '';
+      const KAKAO_JS_KEY = '828db9cae6dca55ae49588188c794843';
       function initKakaoSdkIfConfigured() {
         try {
           if (!window.Kakao) return false;
@@ -5879,17 +5879,21 @@
         if (initKakaoSdkIfConfigured() && window.Kakao.Share) {
           try {
             let thumbnailUrl = defaultThumbUrl;
-            const itemSectionBlob = await captureCardBlobWithHtmlToImage('instaItemSection', { forceFresh: true }).catch(() => null);
-            const thumbSource = itemSectionBlob || canvas;
-            if (thumbSource) {
-              const blob = (typeof Blob !== 'undefined' && thumbSource instanceof Blob) ? thumbSource : await canvasToPngBlob(thumbSource);
-              if (blob && typeof File !== 'undefined' && typeof window.Kakao.Share.uploadImage === 'function') {
-                const file = new File([blob], fallbackFilename, { type: 'image/png' });
-                const uploadRes = await window.Kakao.Share.uploadImage({ file: [file] });
-                if (uploadRes && uploadRes.infos && uploadRes.infos.original && uploadRes.infos.original.url) {
-                  thumbnailUrl = uploadRes.infos.original.url;
+            try {
+              const itemSectionBlob = await captureCardBlobWithHtmlToImage('instaItemSection', { forceFresh: true }).catch(() => null);
+              const thumbSource = itemSectionBlob || canvas;
+              if (thumbSource) {
+                const blob = (typeof Blob !== 'undefined' && thumbSource instanceof Blob) ? thumbSource : await canvasToPngBlob(thumbSource);
+                if (blob && typeof File !== 'undefined' && typeof window.Kakao.Share.uploadImage === 'function') {
+                  const file = new File([blob], fallbackFilename, { type: 'image/png' });
+                  const uploadRes = await window.Kakao.Share.uploadImage({ file: [file] });
+                  if (uploadRes && uploadRes.infos && uploadRes.infos.original && uploadRes.infos.original.url) {
+                    thumbnailUrl = uploadRes.infos.original.url;
+                  }
                 }
               }
+            } catch (uploadErr) {
+              console.warn('Kakao thumbnail upload fallback to default:', uploadErr);
             }
             window.Kakao.Share.sendDefault({
               objectType: 'feed',
