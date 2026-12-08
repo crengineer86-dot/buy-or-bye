@@ -2324,9 +2324,11 @@
         return PUBLIC_WEB_URL;
       }
 
-      function generateShareUrl() {
+      function generateShareUrl({ syncDb = true } = {}) {
         const roomId = ensureRoomId();
-        ensureRoomCreatedInDb(roomId);
+        if (syncDb) {
+          ensureRoomCreatedInDb(roomId);
+        }
         return `${getShareBaseUrl()}?room=${encodeURIComponent(roomId)}`;
       }
 
@@ -2715,7 +2717,10 @@
       function showToast(msg) {
         const container = document.getElementById('toastContainer');
         const msgBox = document.getElementById('toastMessage');
-        msgBox.innerHTML = `<span>${msg}</span>`;
+        msgBox.textContent = '';
+        const span = document.createElement('span');
+        span.textContent = msg == null ? '' : String(msg);
+        msgBox.appendChild(span);
         container.classList.remove('opacity-0', '-translate-y-4');
         container.classList.add('opacity-100', 'translate-y-0');
 
@@ -3536,7 +3541,10 @@
             commentListEl.appendChild(item);
           });
           if (editingCommentId) {
-            const editInputEl = commentListEl.querySelector(`[data-edit-input="${editingCommentId}"]`);
+            const safeEditId = (window.CSS && typeof window.CSS.escape === 'function')
+              ? window.CSS.escape(String(editingCommentId))
+              : String(editingCommentId).replace(/["\\]/g, '\\$&');
+            const editInputEl = commentListEl.querySelector(`[data-edit-input="${safeEditId}"]`);
             if (editInputEl) {
               editInputEl.focus();
               const len = editInputEl.value.length;
@@ -4979,7 +4987,10 @@
           if (saveBtn) {
             triggerHaptic(15);
             const id = saveBtn.getAttribute('data-save-edit');
-            const inputEl = pollCommentListEl.querySelector(`[data-edit-input="${id}"]`);
+            const safeSaveId = (window.CSS && typeof window.CSS.escape === 'function')
+              ? window.CSS.escape(String(id || ''))
+              : String(id || '').replace(/["\\]/g, '\\$&');
+            const inputEl = pollCommentListEl.querySelector(`[data-edit-input="${safeSaveId}"]`);
             editPollComment(id, inputEl ? inputEl.value : '');
             return;
           }
@@ -5974,7 +5985,7 @@
       function prewarmCapture(targetId) {
         if (!targetId || !window.htmlToImage || typeof window.htmlToImage.toBlob !== 'function') return;
         if (prewarmedCaptureMap.has(targetId)) return;
-        const promise = new Promise((resolve) => setTimeout(resolve, 120))
+        const promise = new Promise((resolve) => setTimeout(resolve, 320))
           .then(() => captureCardBlobWithHtmlToImage(targetId, { forceFresh: true }))
           .catch(() => {
             prewarmedCaptureMap.delete(targetId);
@@ -5997,8 +6008,13 @@
         if (!targetEl) return null;
 
         try {
-          if (document.fonts && document.fonts.status !== 'loaded' && document.fonts.ready) {
-            await document.fonts.ready;
+          if (document.fonts) {
+            if (targetId === 'levelCertificateCaptureBox' && currentLevelModalMode === 'report' && typeof document.fonts.load === 'function') {
+              await document.fonts.load("1.24rem 'Nanum Pen Script'").catch(() => {});
+            }
+            if (document.fonts.status !== 'loaded' && document.fonts.ready) {
+              await document.fonts.ready;
+            }
           }
           if (targetId === 'instaReceiptCaptureBox') {
             await ensureReceiptPaperPreloaded();
@@ -6033,8 +6049,9 @@
         }
 
         // 2) 폴백: 순수 Canvas 2D 드로잉 (실제 화면 슬림 비율 308px @4x 고화질 반영)
+        const isReportMode = currentLevelModalMode === 'report';
         const W = 308;
-        const H = 482;
+        const H = 560;
         const pixelRatio = Math.max(Number(window.devicePixelRatio) || 1, 4);
         const canvas = document.createElement('canvas');
         canvas.width = W * pixelRatio;
@@ -6074,7 +6091,7 @@
           const innerW = cardW - 48;
 
           // 상단 공식 인증 배지 (letter-spacing: 0.08em, 모바일 모달 1:1 비율)
-          const tagText = 'OFFICIAL SAVING CERTIFICATE';
+          const tagText = isReportMode ? 'URGENT SAVING REPORT' : 'OFFICIAL SAVING CERTIFICATE';
           ctx.font = `800 10px ${CANVAS_FONT_FAMILY}`;
           const tagTracking = 10 * 0.08;
           const tagMeasuredW = Array.from(tagText).reduce((acc, ch) => acc + ctx.measureText(ch).width, 0) + tagTracking * (tagText.length - 1);
@@ -6155,9 +6172,11 @@
           ctx.fillStyle = '#191F28';
           ctx.fillText(headlineText, cx, 210);
 
-          ctx.font = `600 12px ${CANVAS_FONT_FAMILY}`;
+          const modalSubEl = document.getElementById('modalLevelSubtitle');
+          const subtitleText = (modalSubEl && modalSubEl.textContent.trim()) || '충동구매 유혹을 뿌리치고 소중한 자산을 지켰어요';
+          fitCanvasFont(ctx, subtitleText, 600, 12, 9.5, innerW);
           ctx.fillStyle = '#64748B';
-          ctx.fillText('충동구매 유혹을 뿌리치고 소중한 자산을 지켰어요', cx, 236);
+          ctx.fillText(subtitleText, cx, 236);
 
           // 핵심 성과 하이라이트 박스
           const boxX = cardX + 24;
@@ -6232,23 +6251,28 @@
           ctx.strokeStyle = '#DBEAFE';
           ctx.stroke();
 
+          const rightLabelEl = document.getElementById('modalRightMetricLabel');
+          const rightValueEl = document.getElementById('modalRightMetricValue');
+          const rightTitle = (isReportMode && rightLabelEl && rightLabelEl.textContent.trim()) || '목표 달성률';
+          const rightValue = (isReportMode && rightValueEl && rightValueEl.textContent.trim()) || goalPctText;
           ctx.font = `700 11.5px ${CANVAS_FONT_FAMILY}`;
           ctx.fillStyle = '#1D4ED8';
-          ctx.fillText('목표 달성률', rightBoxX + subW / 2, subY + 40);
-          fitCanvasFont(ctx, goalPctText, 900, 16, 11, subW - 16);
+          ctx.fillText(rightTitle, rightBoxX + subW / 2, subY + 40);
+          fitCanvasFont(ctx, rightValue, 900, 16, 11, subW - 16);
           ctx.fillStyle = '#2563EB';
-          ctx.fillText(goalPctText, rightBoxX + subW / 2, subY + 76);
+          ctx.fillText(rightValue, rightBoxX + subW / 2, subY + 76);
 
           return canvas;
       }
 
       async function drawLevelCertCardToPng(filename) {
         try {
-          showToast('📸 레벨 인증 카드 이미지를 만들고 있어요...');
+          const isReportMode = currentLevelModalMode === 'report';
+          showToast(isReportMode ? '📸 절약 성과 보고서 이미지를 만들고 있어요...' : '📸 레벨 인증 카드 이미지를 만들고 있어요...');
           const canvas = await createLevelCertCanvas();
           await saveOrShareCanvasImage(canvas, {
             filename,
-            shareTitle: '나의 짠테크 레벨 인증 카드',
+            shareTitle: isReportMode ? '긴급 절약 성과 보고서' : '나의 짠테크 레벨 인증 카드',
             preferShareOnMobile: false,
             successToast: '📸 찰칵! 앨범에 예쁘게 저장됐어요!'
           });
@@ -6541,7 +6565,8 @@
           btn.textContent = '📸 인증 카드 준비 중...';
         }
         try {
-          await drawLevelCertCardToPng(`짠테크_레벨인증카드_${Date.now()}.png`);
+          const prefix = currentLevelModalMode === 'report' ? '긴급_절약성과보고서' : '짠테크_레벨인증카드';
+          await drawLevelCertCardToPng(`${prefix}_${Date.now()}.png`);
         } finally {
           if (btn) {
             btn.disabled = false;
@@ -7027,9 +7052,7 @@
         getAudioContext();
         triggerHaptic(15, true);
         const roomId = ensureRoomId();
-        ensureRoomCreatedInDb(roomId);
-
-        const shareUrl = generateShareUrl();
+        const shareUrl = generateShareUrl({ syncDb: false });
         const displayName = (state.itemName || '').trim() || '고민 중인 아이템';
         const laborHours = Math.ceil(state.itemPrice / Math.max(1, state.hourlyWage));
         const allowanceDays = formatAllowanceDays(state.itemPrice);
@@ -7045,6 +7068,10 @@
         if (kakaoLabel) kakaoLabel.textContent = '공유 준비 중...';
 
         try {
+          await Promise.race([
+            ensureRoomCreatedInDb(roomId),
+            new Promise((resolve) => setTimeout(resolve, 2500))
+          ]);
           await shareKakaoFeedCard({
             canvas: null,
             title: '[살까 말까 팩폭 영수증]',
@@ -7069,8 +7096,7 @@
         getAudioContext();
         triggerHaptic(15, true);
         const roomId = ensureRoomId();
-        ensureRoomCreatedInDb(roomId);
-        const shareUrl = generateShareUrl();
+        const shareUrl = generateShareUrl({ syncDb: false });
 
         const snsBtn = document.getElementById('actionShareSnsImmediateBtn');
         const snsLabel = document.getElementById('actionShareSnsLabel');
@@ -7079,7 +7105,13 @@
         if (snsLabel) snsLabel.textContent = '공유 준비 중...';
 
         try {
-          const receiptCanvas = await createReceiptCanvas();
+          const [receiptCanvas] = await Promise.all([
+            createReceiptCanvas(),
+            Promise.race([
+              ensureRoomCreatedInDb(roomId),
+              new Promise((resolve) => setTimeout(resolve, 2500))
+            ])
+          ]);
           await saveOrShareCanvasImage(receiptCanvas, {
             filename: `살까말까_팩폭영수증_${Date.now()}.png`,
             shareTitle: '살까 말까 팩폭 영수증',
