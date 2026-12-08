@@ -30,8 +30,15 @@
   <meta name="twitter:description" content="🔥 질러라! vs 🛑 참아라! 내 통장 살릴지 죽일지 투표 요청!" />
   <meta name="twitter:image" content="https://crengineer86-dot.github.io/buy-or-bye/og-icon-v5.png?v=8" />
   <!-- Pretendard & Nanum Pen Script (손글씨) Font -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" />
+  <script>
+    if (/[?&]room=/.test(window.location.search)) {
+      document.documentElement.classList.add('boot-poll-entry');
+    }
+  </script>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Canvas Confetti -->
@@ -273,6 +280,18 @@
 
     #toastContainer {
       top: calc(1rem + var(--safe-top));
+    }
+
+    /* 공유 링크(?room=...) 진입 시 메인 화면 깜빡임 및 초기 플레이스홀더 밀림 방지 */
+    html.boot-poll-entry #mainAppView {
+      display: none !important;
+    }
+    html.boot-poll-entry #friendPollView {
+      display: flex !important;
+      visibility: hidden;
+    }
+    #friendPollView .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
   </style>
 </head>
@@ -1023,14 +1042,14 @@
               </div>
               <div class="min-w-0 flex-1">
                 <span class="text-[11px] font-bold text-[#8B95A1]">고민 중인 아이템</span>
-                <h4 id="pollItemNameText" class="text-[15px] font-extrabold text-[#191F28] truncate">고민 중인 아이템</h4>
-                <p id="pollItemPriceText" class="text-[18px] font-black text-[#3182F6] mt-0.5">0원</p>
+                <h4 id="pollItemNameText" class="text-[15px] font-extrabold text-[#191F28] truncate min-h-[22px] leading-[22px]">고민 중인 아이템</h4>
+                <p id="pollItemPriceText" class="text-[18px] font-black text-[#3182F6] mt-0.5 tabular-nums min-h-[26px] leading-[26px]">0원</p>
               </div>
             </div>
 
-            <div class="mt-3 bg-[#EFF6FF] rounded-xl px-3 py-2 border border-[#DBEAFE] flex items-center gap-1.5 text-[11.5px] font-bold text-[#1E40AF]">
-              <span>⏱️</span>
-              <span id="pollLaborSummaryText">시급 10,000원 기준 0시간 근무치</span>
+            <div class="mt-3 bg-[#EFF6FF] rounded-xl px-3 py-2 border border-[#DBEAFE] flex items-center gap-1.5 text-[11.5px] font-bold text-[#1E40AF] min-h-[34px]">
+              <span class="shrink-0">⏱️</span>
+              <span id="pollLaborSummaryText" class="tabular-nums truncate">시급 10,000원 기준 0시간 근무치</span>
             </div>
           </div>
         </section>
@@ -1040,7 +1059,7 @@
           <div class="flex items-center justify-between mb-2.5">
             <span class="inline-flex items-center gap-1.5 bg-rose-50 text-rose-600 text-[11px] font-extrabold px-2.5 py-1 rounded-full">
               <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-              <span id="pollTotalVotesBadge">총 0명 참여 투표 중</span>
+              <span id="pollTotalVotesBadge" class="tabular-nums">총 0명 참여 투표 중</span>
             </span>
             <span class="text-[11px] font-semibold text-[#8B95A1]">버튼을 눌러 투표하세요</span>
           </div>
@@ -1062,16 +1081,16 @@
               <span id="voteBuyLeaderBadge" class="hidden absolute -top-2.5 right-3 bg-[#3182F6] text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-2xs">
                 현재 우세 🔥
               </span>
-              <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center justify-between gap-1 min-h-[20px]">
                 <span id="voteBuyOptionLabel" class="block text-[10px] font-extrabold text-[#8B95A1] uppercase">OPTION A</span>
-                <span id="voteBuyMyBadge" class="hidden text-[10px] font-extrabold text-[#3182F6] bg-[#DBEAFE] px-1.5 py-0.5 rounded-full whitespace-nowrap">✓ 선택됨</span>
+                <span id="voteBuyMyBadge" class="hidden text-[10px] font-extrabold text-[#3182F6] bg-[#DBEAFE] px-1.5 py-0.5 rounded-full whitespace-nowrap leading-none">✓ 선택됨</span>
               </div>
               <p class="text-[12px] font-extrabold text-[#191F28] mt-1.5 whitespace-nowrap tracking-[-0.03em]">
                 인생 한 번 뿐 질러라! 💸
               </p>
               <div class="flex items-baseline justify-between mt-3">
-                <span id="voteBuyPctText" class="text-[22px] font-black text-[#475569]">0%</span>
-                <span id="voteBuyCountText" class="text-[11.5px] font-bold text-[#94A3B8]">0표</span>
+                <span id="voteBuyPctText" class="text-[22px] font-black text-[#475569] tabular-nums leading-none">0%</span>
+                <span id="voteBuyCountText" class="text-[11.5px] font-bold text-[#94A3B8] tabular-nums">0표</span>
               </div>
             </button>
 
@@ -1084,21 +1103,21 @@
               <span id="voteLeaderBadge" class="hidden absolute -top-2.5 right-3 bg-[#3182F6] text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-2xs">
                 현재 우세 🔥
               </span>
-              <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center justify-between gap-1 min-h-[20px]">
                 <span id="voteByeOptionLabel" class="block text-[10px] font-extrabold text-[#8B95A1] uppercase">OPTION B</span>
-                <span id="voteByeMyBadge" class="hidden text-[10px] font-extrabold text-[#3182F6] bg-[#DBEAFE] px-1.5 py-0.5 rounded-full whitespace-nowrap">✓ 선택됨</span>
+                <span id="voteByeMyBadge" class="hidden text-[10px] font-extrabold text-[#3182F6] bg-[#DBEAFE] px-1.5 py-0.5 rounded-full whitespace-nowrap leading-none">✓ 선택됨</span>
               </div>
               <p class="text-[12px] font-extrabold text-[#191F28] mt-1.5 whitespace-nowrap tracking-[-0.03em]">
                 정신차려! 텅장이야! 🛑
               </p>
               <div class="flex items-baseline justify-between mt-3">
-                <span id="voteByePctText" class="text-[22px] font-black text-[#475569]">0%</span>
-                <span id="voteByeCountText" class="text-[11.5px] font-bold text-[#94A3B8]">0표</span>
+                <span id="voteByePctText" class="text-[22px] font-black text-[#475569] tabular-nums leading-none">0%</span>
+                <span id="voteByeCountText" class="text-[11.5px] font-bold text-[#94A3B8] tabular-nums">0표</span>
               </div>
             </button>
           </div>
 
-          <div class="mt-3.5 bg-[#FFF1F2] border border-rose-100 rounded-2xl px-3.5 py-2.5 flex items-center gap-2">
+          <div class="mt-3.5 bg-[#FFF1F2] border border-rose-100 rounded-2xl px-3.5 py-2.5 flex items-center gap-2 min-h-[44px]">
             <span class="text-[15px]">🚨</span>
             <p id="pollStatusSummaryText" class="text-[12px] font-bold text-rose-700 leading-snug">
               아직 투표가 없어요! 친구들에게 공유하거나 첫 표를 던져보세요 👇
@@ -2348,7 +2367,19 @@
         if (syncDb) {
           ensureRoomCreatedInDb(roomId);
         }
-        return `${getShareBaseUrl()}?room=${encodeURIComponent(roomId)}`;
+        const meta = getCurrentRoomMetadata();
+        const params = new URLSearchParams();
+        params.set('room', roomId);
+        params.set('item', meta.item);
+        params.set('price', String(meta.price));
+        params.set('period', String(meta.period));
+        params.set('wage', String(meta.wage));
+        if (meta.cat) params.set('cat', meta.cat);
+        params.set('mode', meta.mode);
+        if (meta.mode === 'allowance' && meta.allow > 0) {
+          params.set('allow', String(meta.allow));
+        }
+        return `${getShareBaseUrl()}?${params.toString()}`;
       }
 
       function applyShareUrlParamsOnBoot() {
@@ -2363,6 +2394,14 @@
           state.pollComments = (Array.isArray(state.pollComments) ? state.pollComments : []).filter(
             (c) => c && c.roomId === roomParam
           );
+          state.itemPhoto = null;
+          if (!params.has('item')) {
+            state.itemName = '불러오는 중...';
+            state.customItemIcon = null;
+          }
+          if (!params.has('price')) {
+            state.itemPrice = 0;
+          }
         }
 
         if (params.has('item')) {
@@ -3014,7 +3053,7 @@
       }
 
       // 화면 전환 제어 ('main' | 'poll' | 'verdict')
-      function switchScreen(viewName) {
+      function switchScreen(viewName, { instant = false } = {}) {
         const mainView = document.getElementById('mainAppView');
         const pollView = document.getElementById('friendPollView');
         const verdictView = document.getElementById('finalVerdictView');
@@ -3040,7 +3079,12 @@
         } else {
           mainView.classList.remove('hidden');
         }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.documentElement.classList.remove('boot-poll-entry');
+        if (instant) {
+          window.scrollTo(0, 0);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       }
 
       // 전체 UI 동기화 및 렌더링
@@ -7168,7 +7212,9 @@
       attachRoomListener(ensureRoomId());
       initKakaoSdkIfConfigured();
       if (openedFromSharedLink) {
-        switchScreen('poll');
+        switchScreen('poll', { instant: true });
+      } else {
+        document.documentElement.classList.remove('boot-poll-entry');
       }
 
       // Google AdMob 실제 하단 배너 광고 실행 (안드로이드 앱 환경에서만 동작)
