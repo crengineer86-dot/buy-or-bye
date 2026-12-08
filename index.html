@@ -6080,7 +6080,7 @@
       function prewarmCapture(targetId) {
         if (!targetId || !window.htmlToImage || typeof window.htmlToImage.toBlob !== 'function') return;
         if (prewarmedCaptureMap.has(targetId)) return;
-        const promise = new Promise((resolve) => setTimeout(resolve, 320))
+        const promise = new Promise((resolve) => setTimeout(resolve, 260))
           .then(() => captureCardBlobWithHtmlToImage(targetId, { forceFresh: true }))
           .catch(() => {
             prewarmedCaptureMap.delete(targetId);
@@ -6103,14 +6103,6 @@
         if (!targetEl) return null;
 
         try {
-          if (document.fonts) {
-            if (targetId === 'levelCertificateCaptureBox' && currentLevelModalMode === 'report' && typeof document.fonts.load === 'function') {
-              await document.fonts.load("1.24rem 'Nanum Pen Script'").catch(() => {});
-            }
-            if (document.fonts.status !== 'loaded' && document.fonts.ready) {
-              await document.fonts.ready;
-            }
-          }
           if (targetId === 'instaReceiptCaptureBox') {
             await ensureReceiptPaperPreloaded();
           }
@@ -6119,8 +6111,9 @@
           const captureW = Math.ceil(rect.width);
           const captureH = Math.ceil(rect.height);
           const captureOptions = {
-            pixelRatio: 2.5,
+            pixelRatio: 2,
             cacheBust: false,
+            skipFonts: true,
             style: {
               transform: 'none',
               margin: '0'
