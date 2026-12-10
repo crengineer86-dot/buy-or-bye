@@ -1132,24 +1132,21 @@
               아직 투표가 없어요! 친구들에게 공유하거나 첫 표를 던져보세요 👇
             </p>
           </div>
-
-          <!-- 투표 완료 직후 바이럴 유입 유도 카드형 콜아웃 배너 -->
-          <div
-            id="postVoteViralBanner"
-            class="hidden mt-3.5 bg-[#F4F8FF] border border-[#DBEAFE] rounded-2xl p-4 text-center shadow-[0_4px_14px_rgba(49,130,246,0.08)] transition-all duration-300 opacity-0 translate-y-1"
-          >
-            <p class="text-[13.5px] font-extrabold text-[#1E293B] leading-snug tracking-tight">
-              나도 텅장인데... 내 지름신도 판독하러 가기 🔥
-            </p>
-            <button
-              type="button"
-              id="goMainDetectorBtn"
-              class="w-full mt-3 bg-[#3182F6] hover:bg-[#1B64DA] active:scale-[0.99] text-white font-extrabold text-[13.5px] py-3 rounded-xl shadow-sm transition-all cursor-pointer"
-            >
-              살까 말까 판독기 쓰러 가기 🚀
-            </button>
-          </div>
         </section>
+
+        <!-- 투표 완료 직후 외부 웹 전용 CTA 버튼 (위·아래 카드와 가로 폭·양쪽 끝선 100% 정렬) -->
+        <div
+          id="postVoteViralBanner"
+          class="hidden transition-all duration-300 opacity-0 translate-y-1"
+        >
+          <button
+            type="button"
+            id="goMainDetectorBtn"
+            class="w-full bg-[#3182F6] hover:bg-[#1B64DA] active:scale-[0.99] text-white font-extrabold text-[15px] py-4 rounded-2xl shadow-[0_8px_20px_rgba(49,130,246,0.28)] flex items-center justify-center transition-all cursor-pointer"
+          >
+            나도 내 지름신 판독하러 가기 🔥
+          </button>
+        </div>
 
         <!-- 친구들의 실시간 팩폭 (한 줄 참견 댓글) -->
         <section class="bg-white rounded-3xl p-5 shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-slate-100">
@@ -3516,11 +3513,12 @@
           if (statusSummary) statusSummary.textContent = '현재 50:50 팽팽한 동률 접전 중이에요! ⚡';
         }
 
-        // 투표 완료 시 바이럴 유입 배너 부드럽게 슬라이드-다운 & 페이드인 노출
+        // 투표 완료 시 외부 웹 접속자에게만 CTA 버튼 부드럽게 노출 (네이티브 앱 내부에서는 숨김)
         const postVoteBannerEl = document.getElementById('postVoteViralBanner');
         if (postVoteBannerEl) {
           const hasVoted = myVote === 'buy' || myVote === 'bye';
-          if (hasVoted) {
+          const shouldShowPostVoteCta = !isNativeAppEnv() && hasVoted;
+          if (shouldShowPostVoteCta) {
             if (postVoteBannerEl.classList.contains('hidden')) {
               postVoteBannerEl.classList.remove('hidden', 'opacity-0', 'translate-y-1');
               postVoteBannerEl.classList.add('opacity-100', 'translate-y-0', 'animate-slide-down-fade');
@@ -3931,26 +3929,37 @@
           });
         }
 
-        // 하단 저축 챌린지 넣기 버튼 및 보조 버튼 텍스트 (투표 결과 상태별 동적 반영)
+        // 하단 저축 챌린지 넣기 버튼 및 보조 버튼 텍스트 (외부 웹 투표 참여자 vs 작성자 본인 분기)
         const verdictSaveBtnTextEl = document.getElementById('verdictSaveBtnText');
         const verdictStillWantBtnEl = document.getElementById('verdictStillWantBtn');
-        if (verdictSaveBtnTextEl) {
-          verdictSaveBtnTextEl.textContent =
-            rawTotalVotes === 0
-              ? `투표 전이라도 ${formatNumber(state.itemPrice)}원 저축 챌린지에 넣기 🐷`
-              : buyVotes > byeVotes
-              ? `그래도 참는다면 ${formatNumber(state.itemPrice)}원 저축하기 🐷`
-              : `${formatNumber(state.itemPrice)}원 저축 챌린지에 넣기 🐷`;
-        }
-        if (verdictStillWantBtnEl) {
-          verdictStillWantBtnEl.textContent =
-            rawTotalVotes === 0
-              ? '다른 상품 계산하기 (메인 화면으로 돌아가기)'
-              : buyVotes > byeVotes
-              ? '투표대로 구매 고민 끝! (메인 화면으로 돌아가기)'
-              : byeVotes > buyVotes
-              ? '그래도 미련 남아요 (메인 화면으로 돌아가기)'
-              : '메인 화면에서 다시 고민하기';
+        const isExternalPollParticipant = !isNativeAppEnv() && isSharedRoomEntry;
+        if (isExternalPollParticipant) {
+          if (verdictSaveBtnTextEl) {
+            verdictSaveBtnTextEl.textContent = '나도 내 지름신 판독하러 가기 🔥';
+          }
+          if (verdictStillWantBtnEl) {
+            verdictStillWantBtnEl.classList.add('hidden');
+          }
+        } else {
+          if (verdictSaveBtnTextEl) {
+            verdictSaveBtnTextEl.textContent =
+              rawTotalVotes === 0
+                ? `투표 전이라도 ${formatNumber(state.itemPrice)}원 저축 챌린지에 넣기 🐷`
+                : buyVotes > byeVotes
+                ? `그래도 참는다면 ${formatNumber(state.itemPrice)}원 저축하기 🐷`
+                : `${formatNumber(state.itemPrice)}원 저축 챌린지에 넣기 🐷`;
+          }
+          if (verdictStillWantBtnEl) {
+            verdictStillWantBtnEl.classList.remove('hidden');
+            verdictStillWantBtnEl.textContent =
+              rawTotalVotes === 0
+                ? '다른 상품 계산하기 (메인 화면으로 돌아가기)'
+                : buyVotes > byeVotes
+                ? '투표대로 구매 고민 끝! (메인 화면으로 돌아가기)'
+                : byeVotes > buyVotes
+                ? '그래도 미련 남아요 (메인 화면으로 돌아가기)'
+                : '메인 화면에서 다시 고민하기';
+          }
         }
       }
 
@@ -5173,9 +5182,36 @@
       document.getElementById('backFromVerdictToMainBtn').addEventListener('click', () => switchScreen('main'));
       document.getElementById('verdictStillWantBtn').addEventListener('click', () => switchScreen('main'));
 
-      // 최종 판정 화면의 [현재가격 저축 챌린지에 넣기 🐷] 클릭 시
+      const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.buyorbye.app';
+
+      function isNativeAppEnv() {
+        const cap = window.Capacitor;
+        if (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()) {
+          return true;
+        }
+        if (window.AndroidGalleryBridge) {
+          return true;
+        }
+        return false;
+      }
+
+      function openBuyOrByeAppOrPlayStore() {
+        const isAndroid = /Android/i.test(navigator.userAgent || '');
+        if (isAndroid) {
+          const intentUrl = `intent://open#Intent;scheme=https;package=com.buyorbye.app;S.browser_fallback_url=${encodeURIComponent(PLAY_STORE_URL)};end`;
+          window.location.href = intentUrl;
+          return;
+        }
+        window.location.href = PLAY_STORE_URL;
+      }
+
+      // 최종 판정 화면의 [현재가격 저축 챌린지에 넣기 🐷] (외부 웹 참여자는 앱/플레이스토어 이동) 클릭 시
       document.getElementById('verdictSaveToChallengeBtn').addEventListener('click', () => {
         triggerHaptic(15, true);
+        if (!isNativeAppEnv() && isSharedRoomEntry) {
+          openBuyOrByeAppOrPlayStore();
+          return;
+        }
         executeSavingChallenge(true);
       });
 
@@ -7125,16 +7161,7 @@
       if (goMainDetectorBtn) {
         goMainDetectorBtn.addEventListener('click', () => {
           triggerHaptic(15, true);
-          if (window.location.search && window.history && typeof window.history.replaceState === 'function') {
-            window.history.replaceState({}, '', window.location.pathname);
-          }
-          isSharedRoomEntry = false;
-          state.itemPhoto = null;
-          rotateRoomForNewCalculation();
-          saveState();
-          renderAll();
-          switchScreen('main');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          openBuyOrByeAppOrPlayStore();
         });
       }
       document.getElementById('closeCategoryReportBtn').addEventListener('click', closeCategoryReportModal);
