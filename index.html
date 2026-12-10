@@ -1548,7 +1548,7 @@
         </div>
 
         <!-- 캡처 대상: 황금빛 레벨 인증 카드 / 긴급 절약 성과 보고서 -->
-        <div id="levelCertificateCaptureBox" class="w-full mx-auto bg-gradient-to-b from-[#FFFBEB] via-white to-[#EFF6FF] rounded-2xl pt-3.5 px-5 pb-4 border-2 border-amber-200/90 shadow-inner text-center">
+        <div id="levelCertificateCaptureBox" class="w-full max-w-[328px] mx-auto box-border bg-gradient-to-b from-[#FFFBEB] via-white to-[#EFF6FF] rounded-2xl pt-3.5 px-5 pb-4 border-2 border-amber-200/90 shadow-inner text-center">
           <span id="modalEnglishLabel" class="badge-item inline-flex items-center justify-center text-[10px] font-extrabold tracking-widest text-amber-600 uppercase bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full mb-2 leading-none">
             OFFICIAL SAVING CERTIFICATE
           </span>
@@ -1596,8 +1596,8 @@
           <!-- 긴급 절약 성과 보고서 전용 최하단 손글씨 선언 인용구 -->
           <div
             id="modalReportDeclarationBanner"
-            class="hidden mt-3.5 pt-2.5 -mx-2 text-center whitespace-nowrap"
-            style="border-top: 1px dashed #e5dec9; background: transparent; color: #4a3f35; font-family: 'Nanum Pen Script', 'Pretendard', cursive, sans-serif; font-size: 1.24rem; font-weight: 400; letter-spacing: -0.02em; line-height: 1.35;"
+            class="hidden mt-3.5 pt-2.5 px-1 text-center"
+            style="border-top: 1px dashed #e5dec9; background: transparent; color: #4a3f35; font-family: 'Nanum Pen Script', 'Pretendard', cursive, sans-serif; font-size: 1.05rem; font-weight: 400; letter-spacing: -0.02em; line-height: 1.35; word-break: keep-all; overflow-wrap: break-word;"
           >
             "이제 진짜 필요한 거 딱 하나만 사겠습니다 🙏"
           </div>
@@ -5507,11 +5507,12 @@
           levelContent.classList.add('scale-100', 'opacity-100');
         });
 
-        if (typeof confetti === 'function') {
-          confetti({ particleCount: 90, spread: 80, origin: { y: 0.55 } });
+        if (isLevelUp && typeof confetti === 'function') {
+          setTimeout(() => {
+            confetti({ particleCount: 70, spread: 75, origin: { y: 0.55 } });
+          }, 120);
         }
         invalidatePrewarmedCapture('levelCertificateCaptureBox');
-        requestAnimationFrame(() => prewarmCapture('levelCertificateCaptureBox'));
       }
 
       function closeLevelUpModal() {
@@ -6138,6 +6139,21 @@
         if (!targetEl) return null;
 
         try {
+          if (document.fonts) {
+            const fontTasks = [];
+            if (targetId === 'levelCertificateCaptureBox' && currentLevelModalMode === 'report' && typeof document.fonts.load === 'function') {
+              fontTasks.push(document.fonts.load("1.05rem 'Nanum Pen Script'").catch(() => {}));
+            }
+            if (document.fonts.ready) {
+              fontTasks.push(document.fonts.ready.catch(() => {}));
+            }
+            if (fontTasks.length > 0) {
+              await Promise.race([
+                Promise.all(fontTasks),
+                new Promise((resolve) => setTimeout(resolve, 600))
+              ]);
+            }
+          }
           if (targetId === 'instaReceiptCaptureBox') {
             await ensureReceiptPaperPreloaded();
           }
@@ -6151,7 +6167,8 @@
             skipFonts: true,
             style: {
               transform: 'none',
-              margin: '0'
+              margin: '0',
+              boxSizing: 'border-box'
             },
             filter: (node) => !(node && typeof node.hasAttribute === 'function' && node.hasAttribute('data-capture-ignore'))
           };
@@ -7035,15 +7052,20 @@
         });
       }
 
-      function closeCategoryReportModal() {
+      function closeCategoryReportModal(opts) {
+        const isInstant = Boolean(opts && opts.instant === true);
         setAdBannerSuppressed('categoryReportModal', false);
         categoryReportBackdrop.classList.remove('opacity-100');
         categoryReportBackdrop.classList.add('opacity-0');
         categoryReportContent.classList.remove('scale-100', 'opacity-100');
         categoryReportContent.classList.add('scale-95', 'opacity-0');
-        setTimeout(() => {
+        if (isInstant) {
           categoryReportModal.classList.add('hidden');
-        }, 240);
+        } else {
+          setTimeout(() => {
+            categoryReportModal.classList.add('hidden');
+          }, 240);
+        }
       }
 
       const openCategoryReportBtn = document.getElementById('openCategoryReportBtn');
@@ -7058,7 +7080,7 @@
       if (openSavingReportFromCategoryBtn) {
         openSavingReportFromCategoryBtn.addEventListener('click', () => {
           triggerHaptic(15, true);
-          closeCategoryReportModal();
+          closeCategoryReportModal({ instant: true });
           openLevelUpModal(false, 'report');
         });
       }
@@ -7128,7 +7150,6 @@
           if (!receiptOnly) {
             shareContent.classList.remove('translate-y-full');
             shareContent.classList.add('translate-y-0');
-            prewarmCapture('instaReceiptCaptureBox');
             prewarmRoomSync(ensureRoomId());
           }
         });
