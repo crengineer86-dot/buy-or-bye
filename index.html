@@ -1597,7 +1597,7 @@
           <div
             id="modalReportDeclarationBanner"
             class="hidden mt-3.5 pt-2.5 px-1 text-center"
-            style="border-top: 1px dashed #e5dec9; background: transparent; color: #4a3f35; font-family: 'Nanum Pen Script', 'Pretendard', cursive, sans-serif; font-size: 1.05rem; font-weight: 400; letter-spacing: -0.02em; line-height: 1.35; word-break: keep-all; overflow-wrap: break-word;"
+            style="border-top: 1px dashed #e5dec9; background: transparent; color: #4a3f35; font-family: 'Nanum Pen Script', 'Pretendard', cursive, sans-serif; font-size: 1.15rem; font-weight: 400; letter-spacing: -0.02em; line-height: 1.35; word-break: keep-all; overflow-wrap: break-word;"
           >
             "이제 진짜 필요한 거 딱 하나만 사겠습니다 🙏"
           </div>
@@ -5461,6 +5461,7 @@
             centerBoxTitleEl.className = 'text-[11.5px] font-extrabold text-[#D97706]';
           }
           if (declarationBannerEl) declarationBannerEl.classList.remove('hidden');
+          getNanumPenEmbedCss();
         } else {
           if (titleEl) {
             titleEl.textContent = isLevelUp
@@ -6125,6 +6126,29 @@
         prewarmedCaptureMap.set(targetId, promise);
       }
 
+      let cachedNanumPenFontCss = null;
+      async function getNanumPenEmbedCss() {
+        if (cachedNanumPenFontCss !== null) return cachedNanumPenFontCss;
+        try {
+          const subsetText = '"이제 진짜 필요한 거 딱 하나만 사겠습니다"';
+          const cssUrl = `https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&text=${encodeURIComponent(subsetText)}`;
+          const cssRes = await fetch(cssUrl);
+          if (!cssRes.ok) return '';
+          const cssText = await cssRes.text();
+          const urlMatch = cssText.match(/url\((https?:[^)]+)\)/);
+          if (!urlMatch || !urlMatch[1]) return '';
+          const fontRes = await fetch(urlMatch[1]);
+          if (!fontRes.ok) return '';
+          const fontBlob = await fontRes.blob();
+          const fontDataUrl = await blobToDataUrl(fontBlob);
+          cachedNanumPenFontCss = `@font-face { font-family: 'Nanum Pen Script'; font-style: normal; font-weight: 400; src: url('${fontDataUrl}') format('woff2'); }`;
+          return cachedNanumPenFontCss;
+        } catch (err) {
+          console.warn('Nanum Pen Script subset embed skipped:', err);
+          return '';
+        }
+      }
+
       // html-to-image 기반 왜곡 0% 단일 고화질 캡처 함수 (영수증 / 레벨 카드 / 긴급 보고서 공통)
       async function captureCardBlobWithHtmlToImage(targetId, { forceFresh = false } = {}) {
         if (!window.htmlToImage || typeof window.htmlToImage.toBlob !== 'function') return null;
@@ -6139,10 +6163,11 @@
         if (!targetEl) return null;
 
         try {
+          const isReportCapture = targetId === 'levelCertificateCaptureBox' && currentLevelModalMode === 'report';
           if (document.fonts) {
             const fontTasks = [];
-            if (targetId === 'levelCertificateCaptureBox' && currentLevelModalMode === 'report' && typeof document.fonts.load === 'function') {
-              fontTasks.push(document.fonts.load("1.05rem 'Nanum Pen Script'").catch(() => {}));
+            if (isReportCapture && typeof document.fonts.load === 'function') {
+              fontTasks.push(document.fonts.load("1.15rem 'Nanum Pen Script'").catch(() => {}));
             }
             if (document.fonts.ready) {
               fontTasks.push(document.fonts.ready.catch(() => {}));
@@ -6158,13 +6183,20 @@
             await ensureReceiptPaperPreloaded();
           }
 
+          let embedCss = '';
+          if (isReportCapture) {
+            embedCss = await Promise.race([
+              getNanumPenEmbedCss(),
+              new Promise((resolve) => setTimeout(() => resolve(''), 1500))
+            ]);
+          }
+
           const rect = targetEl.getBoundingClientRect();
           const captureW = Math.ceil(rect.width);
           const captureH = Math.ceil(rect.height);
           const captureOptions = {
             pixelRatio: 2,
             cacheBust: false,
-            skipFonts: true,
             style: {
               transform: 'none',
               margin: '0',
@@ -6172,6 +6204,11 @@
             },
             filter: (node) => !(node && typeof node.hasAttribute === 'function' && node.hasAttribute('data-capture-ignore'))
           };
+          if (embedCss) {
+            captureOptions.fontEmbedCSS = embedCss;
+          } else {
+            captureOptions.skipFonts = true;
+          }
           if (captureW > 0 && captureH > 0) {
             captureOptions.width = captureW;
             captureOptions.height = captureH;
