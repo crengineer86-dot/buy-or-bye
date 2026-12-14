@@ -94,6 +94,7 @@ jobs:
           cp index.html www/
           find . -maxdepth 1 -type f \( -name '*.css' -o -name '*.js' -o -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.svg' -o -name '*.webp' -o -name '*.ico' -o -name '*.json' \) ! -name 'package*.json' ! -name 'capacitor.config.*' -exec cp {} www/ \;
           if [ -d assets ]; then cp -r assets www/; fi
+          if [ -d locales ]; then cp -r locales www/; fi
 
       - name: Initialize Capacitor and Add Android Platform
         if: steps.check-secrets.outputs.ready == 'true'
@@ -185,21 +186,35 @@ jobs:
           assert "com.google.android.gms.permission.AD_ID" in final_manifest, "AD_ID permission missing!"
           assert "ca-app-pub-6043260345107225~6812652406" in final_manifest, "AdMob APPLICATION_ID missing!"
 
-          # 2. strings.xml
+          # 2. Localized strings.xml (Default EN + ko, ja, zh-rTW, zh-rHK)
           strings_path = Path("android/app/src/main/res/values/strings.xml")
           if strings_path.exists():
               strings = strings_path.read_text(encoding="utf-8")
               strings = re.sub(
                   r'<string name="app_name">.*?</string>',
-                  f'<string name="app_name">{app_name}</string>',
+                  '<string name="app_name">Buy or Bye</string>',
                   strings,
               )
               strings = re.sub(
                   r'<string name="title_activity_main">.*?</string>',
-                  f'<string name="title_activity_main">{app_name}</string>',
+                  '<string name="title_activity_main">Buy or Bye</string>',
                   strings,
               )
               strings_path.write_text(strings, encoding="utf-8")
+
+          localized_app_names = {
+              "values-ko": "살까 말까 판독기",
+              "values-ja": "買う？やめる？判定機",
+              "values-zh-rTW": "買不買判定機",
+              "values-zh-rHK": "買不買判定機",
+          }
+          for folder, loc_name in localized_app_names.items():
+              loc_dir = Path("android/app/src/main/res") / folder
+              loc_dir.mkdir(parents=True, exist_ok=True)
+              (loc_dir / "strings.xml").write_text(
+                  f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">{loc_name}</string>\n    <string name="title_activity_main">{loc_name}</string>\n</resources>\n',
+                  encoding="utf-8",
+              )
 
           # 3. MainActivity.java
           main_activity = Path("android/app/src/main/java/com/buyorbye/app/MainActivity.java")
