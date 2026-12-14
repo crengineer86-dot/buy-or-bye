@@ -392,6 +392,10 @@
     toastSharePreparing: '準備分享中...',
     toastVoteLinkCopied: '🔗 已複製投票連結！',
     toastShareFailLinkCopied: '⚠️ 分享失敗，已為你複製連結！',
-    toastSnsImgFail: '⚠️ 準備分享圖片失敗'
+    toastSnsImgFail: '⚠️ 準備分享圖片失敗',
+    toastSavingInProgress: '儲存中...',
+    toastPreparingLevelCardBtn: '📸 正在準備卡片...',
+    toastLevelCardSavedSuccess: '✅ 高畫質卡片已儲存至相簿！',
+    toastSelectSnsApp: '📲 請選擇要分享的應用程式！'
   };
 })();

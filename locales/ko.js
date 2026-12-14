@@ -395,6 +395,10 @@
     toastSharePreparing: '공유 준비 중...',
     toastVoteLinkCopied: '🔗 투표 링크가 복사되었어요!',
     toastShareFailLinkCopied: '⚠️ 공유에 실패해 링크를 복사했어요!',
-    toastSnsImgFail: '⚠️ SNS 공유 이미지 준비에 실패했어요'
+    toastSnsImgFail: '⚠️ SNS 공유 이미지 준비에 실패했어요',
+    toastSavingInProgress: '저장 중...',
+    toastPreparingLevelCardBtn: '📸 인증 카드 준비 중...',
+    toastLevelCardSavedSuccess: '✅ 앨범에 고화질 카드 이미지가 저장되었어요!',
+    toastSelectSnsApp: '📲 공유할 앱을 선택해 주세요!'
   };
 })();

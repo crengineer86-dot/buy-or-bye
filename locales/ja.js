@@ -84,9 +84,9 @@
     // Share sheet & Receipt
     shareSheetTitle: 'ツッコミレシート発行',
     shareSheetSub: '友達に遠慮なくツッコんでもらおう',
-    shareKakaoLabel: '友達に投票してもらう',
-    shareVoteLinkLabel: '友達に投票してもらう',
-    shareSnsLabel: 'レシート画像をシェア',
+    shareKakaoLabel: '友達に投票依頼',
+    shareVoteLinkLabel: '友達に投票依頼',
+    shareSnsLabel: 'レシートシェア',
     shareSaveImgLabel: '画像を保存',
     shareOpenPollTitle: 'リアルタイム投票板',
     shareOpenPollSub: '買う vs やめる！友達の本音ツッコミを見る',
@@ -392,6 +392,10 @@
     toastSharePreparing: 'シェア準備中...',
     toastVoteLinkCopied: '🔗 投票リンクをコピーしました！',
     toastShareFailLinkCopied: '⚠️ シェアに失敗したためリンクをコピーしました！',
-    toastSnsImgFail: '⚠️ シェア用画像の準備に失敗しました'
+    toastSnsImgFail: '⚠️ シェア用画像の準備に失敗しました',
+    toastSavingInProgress: '保存中...',
+    toastPreparingLevelCardBtn: '📸 カード準備中...',
+    toastLevelCardSavedSuccess: '✅ 高画質カード画像を保存しました！',
+    toastSelectSnsApp: '📲 シェアするアプリを選んでね！'
   };
 })();

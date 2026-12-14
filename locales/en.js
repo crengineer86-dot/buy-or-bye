@@ -243,7 +243,7 @@
     catReportEmptyLine1: 'No skipped purchases yet. Defend your wallet first!',
     catReportEmptySub1: 'No savings data to analyze yet',
     catReportEmptySub2: 'Log skipped buys to see your category breakdown here',
-    catReportTopBrief: 'Your top temptation: {category}!',
+    catReportTopBrief: 'Your top temptation: {category} !',
     catReportTopAmount: '({amount} saved · {pct}% of total)',
     catReportRankingTitle: 'Top Saved Categories',
     catReportRankingHint: 'Tap row for items',
@@ -406,6 +406,10 @@
     toastSharePreparing: 'Preparing share...',
     toastVoteLinkCopied: '🔗 Vote link copied!',
     toastShareFailLinkCopied: '⚠️ Share failed. Link copied!',
-    toastSnsImgFail: "⚠️ Couldn't prepare image for sharing"
+    toastSnsImgFail: "⚠️ Couldn't prepare image for sharing",
+    toastSavingInProgress: 'Saving...',
+    toastPreparingLevelCardBtn: '📸 Preparing Card...',
+    toastLevelCardSavedSuccess: '✅ HD Card image saved to your gallery!',
+    toastSelectSnsApp: '📲 Choose an app to share!'
   };
 })();

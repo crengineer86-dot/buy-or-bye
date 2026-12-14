@@ -251,6 +251,9 @@
     }
 
     /* 주요 인터랙션 버튼 공통 손맛(Tactile Active Scale) - 슬라이더 눈금/라벨 제외 */
+    button, a, input, textarea, label {
+      -webkit-tap-highlight-color: transparent;
+    }
     button:not(.preset-count-btn) {
       transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
     }
@@ -458,9 +461,12 @@
   <!-- Mobile App Viewport Frame (Max 540px, Edge-to-Edge on Phones) -->
   <div id="appFrame" style="width: 100%; max-width: 540px; margin: 0;" class="w-full max-w-[540px] min-h-screen bg-[#F8FAFC] relative flex flex-col pb-6">
 
+    <!-- Persistent transparent confetti canvas (prevents Android WebView white flash on dynamic canvas creation) -->
+    <canvas id="confettiCanvas" style="position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; background: transparent;" aria-hidden="true"></canvas>
+
     <!-- Floating Toast Notification -->
     <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[130] pointer-events-none opacity-0 -translate-y-4 w-full max-w-[540px] px-4 flex justify-center" style="transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.26s ease;">
-      <div id="toastMessage" class="bg-[#191F28]/95 text-white text-[13px] font-semibold px-4 py-2.5 rounded-2xl shadow-lg flex items-center justify-center gap-2 text-center leading-snug max-w-full backdrop-blur-sm">
+      <div id="toastMessage" class="bg-[#191F28] text-white text-[13px] font-semibold px-4 py-2.5 rounded-2xl shadow-lg flex items-center justify-center gap-2 text-center leading-snug max-w-full">
         <span>✅ 소득 기준이 설정되었어요</span>
       </div>
     </div>
@@ -470,7 +476,7 @@
     <!-- ========================================== -->
     <div id="mainAppView" class="flex flex-col flex-1">
       <!-- ① 상단 헤더 -->
-      <header class="safe-top-header sticky top-0 z-30 bg-[#F8FAFC]/90 backdrop-blur-md px-4 pt-4 pb-3 flex items-center justify-between gap-2">
+      <header class="safe-top-header sticky top-0 z-30 bg-[#F8FAFC] px-4 pt-4 pb-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0 flex-1">
           <div class="w-8 h-8 rounded-xl bg-[#3182F6] flex items-center justify-center text-white shadow-sm shrink-0" style="width: 32px; height: 32px; min-width: 32px;">
             <svg width="16" height="16" style="width: 16px; height: 16px; max-width: 16px; max-height: 16px;" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -1106,7 +1112,7 @@
     <!-- ========================================== -->
     <div id="friendPollView" class="hidden flex-col flex-1 bg-[#F8FAFC]">
       <!-- 상단 네비게이션 헤더 -->
-      <header class="safe-top-sub-header sticky top-0 z-30 bg-white/95 backdrop-blur-md px-4 py-3.5 border-b border-slate-100 relative flex items-center justify-between">
+      <header class="safe-top-sub-header sticky top-0 z-30 bg-white px-4 py-3.5 border-b border-slate-100 relative flex items-center justify-between">
         <button type="button" id="backFromPollToMainBtn" class="relative z-10 flex items-center gap-1 text-[#191F28] font-bold text-[13.5px] py-1 px-2 rounded-lg hover:bg-slate-100 cursor-pointer">
           <span>← 메인으로</span>
         </button>
@@ -1351,7 +1357,7 @@
     <!-- ========================================== -->
     <div id="finalVerdictView" class="hidden flex-col flex-1 bg-[#F8FAFC]">
       <!-- 상단 네비게이션 헤더 -->
-      <header class="safe-top-sub-header sticky top-0 z-30 bg-white/95 backdrop-blur-md px-4 py-3.5 border-b border-slate-100 relative flex items-center justify-between">
+      <header class="safe-top-sub-header sticky top-0 z-30 bg-white px-4 py-3.5 border-b border-slate-100 relative flex items-center justify-between">
         <button type="button" id="backFromVerdictToPollBtn" class="relative z-10 flex items-center gap-1 text-[#191F28] font-bold text-[13.5px] py-1 px-2 rounded-lg hover:bg-slate-100 cursor-pointer">
           <span>← 투표판으로</span>
         </button>
@@ -1789,9 +1795,9 @@
     </div>
 
     <!-- 2-A. 레벨업 축하 및 [🏆 짠테크 레벨 인증 카드] 전용 모달 (물건 투표와 완전 분리!) -->
-    <div id="levelUpModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
-      <div id="levelModalBackdrop" class="absolute inset-0 bg-black/70 backdrop-fade opacity-0"></div>
-      <div id="levelModalContent" class="relative z-10 w-full max-w-[360px] mx-auto bg-white rounded-3xl p-4 text-center shadow-2xl modal-pop scale-95 opacity-0 max-h-[92vh] overflow-y-auto">
+    <div id="levelUpModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" style="background: transparent;">
+      <div id="levelModalBackdrop" class="absolute inset-0 bg-black/70 backdrop-fade opacity-0" style="will-change: opacity; backface-visibility: hidden;"></div>
+      <div id="levelModalContent" class="relative z-10 w-full max-w-[360px] mx-auto bg-white rounded-3xl p-4 text-center shadow-2xl modal-pop scale-95 opacity-0 max-h-[92vh] overflow-y-auto" style="will-change: transform, opacity; backface-visibility: hidden;">
         <div class="flex items-center justify-between mb-2.5 px-1">
           <span id="modalHeaderTag" class="badge-item inline-flex items-center justify-center text-[11px] font-extrabold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full leading-none">
             🏆 짠테크 레벨 인증 카드
@@ -1884,28 +1890,28 @@
     </div>
 
     <!-- 2-B. [🏆 절약 레벨 기준 안내 (Lv.1 ~ Lv.10)] 전체 등급표 전용 모달 -->
-    <div id="levelGuideModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div id="levelGuideModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-2.5">
       <div id="levelGuideBackdrop" class="absolute inset-0 bg-black/70 backdrop-fade opacity-0"></div>
-      <div id="levelGuideContent" class="relative z-10 w-full max-w-[365px] bg-white rounded-3xl p-5 shadow-2xl modal-pop scale-95 opacity-0 max-h-[88vh] flex flex-col">
-        <div class="flex items-center justify-between mb-1.5 shrink-0">
+      <div id="levelGuideContent" class="relative z-10 w-full max-w-[365px] bg-white rounded-3xl p-4 shadow-2xl modal-pop scale-95 opacity-0 max-h-[93vh] flex flex-col">
+        <div class="flex items-center justify-between mb-1 shrink-0">
           <div class="flex items-center gap-1.5">
             <span class="text-[16px]">🏆</span>
-            <h3 data-i18n="levelGuideTitle" class="text-[16px] font-black text-[#191F28]">절약 레벨 기준 안내 (Lv.1 ~ Lv.10)</h3>
+            <h3 data-i18n="levelGuideTitle" class="text-[15.5px] font-black text-[#191F28]">절약 레벨 기준 안내 (Lv.1 ~ Lv.10)</h3>
           </div>
           <button type="button" id="closeLevelGuideTopBtn" class="text-slate-400 hover:text-slate-700 font-bold px-1.5 cursor-pointer">✕</button>
         </div>
-        <p data-i18n="levelGuideDesc" class="text-[11.5px] text-[#64748B] font-semibold mb-3 shrink-0">
+        <p data-i18n="levelGuideDesc" class="text-[11px] text-[#64748B] font-semibold mb-2.5 shrink-0">
           참아낸 지출 기록부의 누적 절약 총액에 따라 등급이 올라가요!
         </p>
 
         <!-- 내 현재 누적 절약액 요약 배너 -->
-        <div class="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl px-3.5 py-2.5 mb-3 flex items-center justify-between shrink-0">
+        <div class="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl px-3.5 py-2 mb-2.5 flex items-center justify-between shrink-0">
           <span data-i18n="levelGuideCurrentTotalLabel" class="text-[11.5px] font-bold text-[#4E5968]">나의 현재 누적 절약 총액</span>
           <span id="guideCurrentTotalText" class="text-[13.5px] font-black text-[#3182F6]">0원</span>
         </div>
 
         <!-- 10단계 레벨 리스트 (스크롤 영역) -->
-        <div id="levelGuideList" class="space-y-2 overflow-y-auto pr-0.5 flex-1">
+        <div id="levelGuideList" class="space-y-1.5 overflow-y-auto pr-1 pb-1 flex-1 min-h-0">
           <!-- JS에서 Lv.1 ~ Lv.10 동적 렌더링 -->
         </div>
 
@@ -1913,7 +1919,7 @@
           type="button"
           id="closeLevelGuideBtn"
           data-i18n="levelGuideConfirmBtn"
-          class="w-full mt-3.5 bg-[#3182F6] hover:bg-[#1B64DA] text-white font-extrabold text-[13.5px] py-3 rounded-xl transition-all shrink-0 cursor-pointer"
+          class="w-full mt-2.5 bg-[#3182F6] hover:bg-[#1B64DA] text-white font-extrabold text-[13.5px] py-2.5 rounded-xl transition-all shrink-0 cursor-pointer"
         >
           확인
         </button>
@@ -2049,20 +2055,20 @@
               <!-- 2열 서브 박스 -->
               <div class="grid grid-cols-2 gap-1.5">
                 <div
-                  class="rounded-lg p-2 text-center flex flex-col items-center justify-center"
+                  class="rounded-lg py-2.5 px-1.5 text-center flex flex-col items-center justify-center gap-0.5"
                   style="border: 1px solid rgba(0,0,0,0.12); background: rgba(255,255,255,0.2);"
                 >
-                  <p data-i18n="receiptCostPerUseLabel" class="w-full text-center text-[9px] font-bold text-[#555555] leading-tight">1회 실사용 체감 비용</p>
-                  <p id="instaCostPerUse" class="w-full text-center text-[13px] font-black text-[#111111] mt-0.5 leading-tight">약 0원</p>
-                  <p id="instaUseCountSub" class="w-full text-center text-[8px] font-medium text-[#666666] mt-0.5 leading-tight">(1회 사용 기준)</p>
+                  <p data-i18n="receiptCostPerUseLabel" class="w-full text-center text-[9px] font-bold text-[#555555] leading-snug">1회 실사용 체감 비용</p>
+                  <p id="instaCostPerUse" class="w-full text-center text-[12px] font-black text-[#111111] leading-[1.25]">약 0원</p>
+                  <p id="instaUseCountSub" class="w-full text-center text-[8px] font-medium text-[#666666] leading-snug">(1회 사용 기준)</p>
                 </div>
                 <div
-                  class="rounded-lg p-2 text-center flex flex-col items-center justify-center"
+                  class="rounded-lg py-2.5 px-1.5 text-center flex flex-col items-center justify-center gap-0.5"
                   style="border: 1px solid rgba(0,0,0,0.12); background: rgba(255,255,255,0.2);"
                 >
-                  <p id="instaRightMetricLabel" class="w-full text-center text-[9px] font-bold text-[#555555] leading-tight">내 시급 기준 환산</p>
-                  <p id="instaWorkHoursCard" class="w-full text-center text-[13px] font-black text-[#111111] mt-0.5 leading-tight">0시간 근무치</p>
-                  <p id="instaWageSub" class="w-full text-center text-[8px] font-medium text-[#666666] mt-0.5 leading-tight">(시급 10,000원 기준)</p>
+                  <p id="instaRightMetricLabel" class="w-full text-center text-[9px] font-bold text-[#555555] leading-snug">내 시급 기준 환산</p>
+                  <p id="instaWorkHoursCard" class="w-full text-center text-[12px] font-black text-[#111111] leading-[1.25]">0시간 근무치</p>
+                  <p id="instaWageSub" class="w-full text-center text-[8px] font-medium text-[#666666] leading-snug">(시급 10,000원 기준)</p>
                 </div>
               </div>
 
@@ -2172,43 +2178,43 @@
           </div>
 
           <!-- 1. 상단: 원클릭 즉시 실행 공유 액션 버튼 3종 (Grid 3열) -->
-          <div class="grid grid-cols-3 gap-4 py-1">
+          <div class="grid grid-cols-3 gap-2 py-1">
             <!-- 1) 한국어: 카카오톡 투표 / 해외 언어: 기본 공유 시트(투표 링크) -->
             <button
               type="button"
               id="actionShareKakaoImmediateBtn"
-              class="flex flex-col items-center justify-center gap-2 py-2.5 px-2 rounded-2xl hover:bg-amber-50/70 active:scale-95 transition-all cursor-pointer group"
+              class="flex flex-col items-center justify-center gap-2 py-2.5 px-1 rounded-2xl hover:bg-amber-50/70 active:scale-95 transition-all cursor-pointer group"
             >
               <span id="actionShareKakaoIconBox" class="w-14 h-14 rounded-2xl bg-[#FEE500] border border-amber-200/80 text-[#191F28] flex items-center justify-center text-[24px] shadow-sm group-hover:scale-105 transition-transform">
                 💬
               </span>
-              <span id="actionShareKakaoLabel" class="text-[12px] font-extrabold text-[#191F28] text-center leading-tight">카카오톡 투표</span>
+              <span id="actionShareKakaoLabel" class="text-[11.5px] font-extrabold text-[#191F28] text-center leading-tight whitespace-nowrap">카카오톡 투표</span>
             </button>
 
             <!-- 2) SNS / 영수증 이미지 공유 (즉시 실행) -->
             <button
               type="button"
               id="actionShareSnsImmediateBtn"
-              class="flex flex-col items-center justify-center gap-2 py-2.5 px-2 rounded-2xl hover:bg-pink-50/60 active:scale-95 transition-all cursor-pointer group"
+              class="flex flex-col items-center justify-center gap-2 py-2.5 px-1 rounded-2xl hover:bg-pink-50/60 active:scale-95 transition-all cursor-pointer group"
             >
               <span class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600 text-white flex items-center justify-center text-[24px] shadow-sm group-hover:scale-105 transition-transform">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
                 </svg>
               </span>
-              <span id="actionShareSnsLabel" class="text-[12px] font-extrabold text-[#191F28] text-center leading-tight">SNS 공유</span>
+              <span id="actionShareSnsLabel" class="text-[11.5px] font-extrabold text-[#191F28] text-center leading-tight whitespace-nowrap">SNS 공유</span>
             </button>
 
             <!-- 3) 이미지 저장 (즉시 실행) -->
             <button
               type="button"
               id="actionDownloadImgBtn"
-              class="flex flex-col items-center justify-center gap-2 py-2.5 px-2 rounded-2xl hover:bg-slate-100/80 active:scale-95 transition-all cursor-pointer group"
+              class="flex flex-col items-center justify-center gap-2 py-2.5 px-1 rounded-2xl hover:bg-slate-100/80 active:scale-95 transition-all cursor-pointer group"
             >
               <span class="w-14 h-14 rounded-2xl bg-[#EFF6FF] border border-[#DBEAFE] text-[#3182F6] flex items-center justify-center text-[24px] shadow-sm group-hover:scale-105 transition-transform">
                 📥
               </span>
-              <span id="actionDownloadImgLabel" class="text-[12px] font-extrabold text-[#191F28] text-center leading-tight">이미지 저장</span>
+              <span id="actionDownloadImgLabel" class="text-[11.5px] font-extrabold text-[#191F28] text-center leading-tight whitespace-nowrap">이미지 저장</span>
             </button>
           </div>
 
@@ -4944,19 +4950,26 @@
         }
       });
 
+      let lastRenderedIconPickerKey = '';
+
       function renderIconPickerGrid(activeIcon) {
         if (!iconPickerGrid) return;
+        const renderKey = `${currentLang}::${activeIcon || ''}`;
+        if (renderKey === lastRenderedIconPickerKey && iconPickerGrid.childElementCount === CATEGORY_DEFINITIONS.length) {
+          return;
+        }
+        lastRenderedIconPickerKey = renderKey;
         iconPickerGrid.innerHTML = '';
         CATEGORY_DEFINITIONS.forEach((cat) => {
           const isSelected = activeIcon === cat.icon;
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = isSelected
-            ? 'flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl bg-[#EFF6FF] border-2 border-[#3182F6] text-[#1D4ED8] shadow-2xs transition-all cursor-pointer'
-            : 'flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-slate-200/70 text-[#4E5968] transition-all cursor-pointer';
+            ? 'flex flex-col items-center justify-center gap-1 min-h-[58px] py-1.5 px-1 rounded-xl bg-[#EFF6FF] border-2 border-[#3182F6] text-[#1D4ED8] shadow-2xs transition-all cursor-pointer'
+            : 'flex flex-col items-center justify-center gap-1 min-h-[58px] py-1.5 px-1 rounded-xl bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-slate-200/70 text-[#4E5968] transition-all cursor-pointer';
           btn.innerHTML = `
-            <span class="text-[20px] leading-none h-5 flex items-center justify-center">${renderCategoryIconHtml(cat.icon, 'w-5 h-5')}</span>
-            <span class="text-[10px] font-bold leading-tight whitespace-nowrap truncate max-w-full">${escapeHtml(getLocalizedCategoryName(cat.icon, cat.label))}</span>
+            <span class="text-[19px] leading-none h-5 flex items-center justify-center shrink-0">${renderCategoryIconHtml(cat.icon, 'w-5 h-5')}</span>
+            <span class="text-[9.5px] font-bold leading-[1.2] text-center break-words w-full">${escapeHtml(getLocalizedCategoryName(cat.icon, cat.label))}</span>
           `;
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -6395,18 +6408,30 @@
         if (modalMetricRightTitleEl) modalMetricRightTitleEl.textContent = subMetrics.rightTitle;
         if (modalGoalPctEl) modalGoalPctEl.textContent = subMetrics.rightValue;
 
+        levelBackdrop.classList.remove('opacity-0');
+        levelBackdrop.classList.add('opacity-100');
+        levelContent.classList.remove('scale-100', 'opacity-100');
+        levelContent.classList.add('scale-95', 'opacity-0');
         levelUpModal.classList.remove('hidden');
         requestAnimationFrame(() => {
-          levelBackdrop.classList.remove('opacity-0');
-          levelBackdrop.classList.add('opacity-100');
           levelContent.classList.remove('scale-95', 'opacity-0');
           levelContent.classList.add('scale-100', 'opacity-100');
         });
 
         if (!isReportMode && typeof confetti === 'function') {
           setTimeout(() => {
-            confetti({ particleCount: isLevelUp ? 75 : 55, spread: 75, origin: { y: 0.55 }, zIndex: 9999 });
-          }, 120);
+            try {
+              const cCanvas = document.getElementById('confettiCanvas');
+              if (cCanvas && typeof confetti.create === 'function') {
+                if (!window.__bobConfettiRunner) {
+                  window.__bobConfettiRunner = confetti.create(cCanvas, { resize: true, useWorker: false });
+                }
+                window.__bobConfettiRunner({ particleCount: isLevelUp ? 70 : 50, spread: 72, origin: { y: 0.55 } });
+              } else {
+                confetti({ particleCount: isLevelUp ? 70 : 50, spread: 72, origin: { y: 0.55 }, zIndex: 9999 });
+              }
+            } catch (_) {}
+          }, 260);
         }
         invalidatePrewarmedCapture('levelCertificateCaptureBox');
       }
@@ -7377,9 +7402,9 @@
           const canvas = await createLevelCertCanvas();
           await saveOrShareCanvasImage(canvas, {
             filename,
-            shareTitle: isReportMode ? '긴급 절약 성과 보고서' : '나의 짠테크 레벨 인증 카드',
+            shareTitle: isReportMode ? tr('reportTag') : tr('levelCertTag'),
             preferShareOnMobile: false,
-            successToast: tr('toastImgSavedSuccess')
+            successToast: tr('toastLevelCardSavedSuccess')
           });
         } catch (err) {
           console.error(err);
@@ -7669,7 +7694,7 @@
         const prevText = btn ? btn.textContent : '';
         if (btn) {
           btn.disabled = true;
-          btn.textContent = '📸 인증 카드 준비 중...';
+          btn.textContent = tr('toastPreparingLevelCardBtn');
         }
         try {
           const prefix = currentLevelModalMode === 'report' ? '긴급_절약성과보고서' : '짠테크_레벨인증카드';
@@ -7719,16 +7744,16 @@
           const row = document.createElement('div');
           if (isCurrent) {
             row.setAttribute('data-current-level-row', 'true');
-            row.className = 'bg-[#EFF6FF] border-2 border-[#3182F6] rounded-2xl p-3 flex items-center justify-between gap-2 shadow-2xs transition-all';
+            row.className = 'bg-[#EFF6FF] border-2 border-[#3182F6] rounded-2xl py-2 px-2.5 flex items-center justify-between gap-2 shadow-2xs transition-all';
           } else if (isAchieved) {
-            row.className = 'bg-white border border-slate-200/90 rounded-2xl p-3 flex items-center justify-between gap-2';
+            row.className = 'bg-white border border-slate-200/90 rounded-2xl py-2 px-2.5 flex items-center justify-between gap-2';
           } else {
-            row.className = 'bg-[#F8FAFC] border border-slate-100 rounded-2xl p-3 flex items-center justify-between gap-2 opacity-80';
+            row.className = 'bg-[#F8FAFC] border border-slate-100 rounded-2xl py-2 px-2.5 flex items-center justify-between gap-2 opacity-80';
           }
 
           row.innerHTML = `
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-9 h-9 rounded-xl ${isCurrent ? 'bg-white border border-[#BFDBFE]' : 'bg-white border border-slate-200/70'} flex items-center justify-center text-[18px] shrink-0 shadow-2xs">
+              <div class="w-8 h-8 rounded-xl ${isCurrent ? 'bg-white border border-[#BFDBFE]' : 'bg-white border border-slate-200/70'} flex items-center justify-center text-[16px] shrink-0 shadow-2xs">
                 ${lv.icon}
               </div>
               <div class="min-w-0 text-left">
@@ -8280,7 +8305,7 @@
             preferShareOnMobile: true,
             imageOnlyShare: true,
             noDownloadFallback: true,
-            successToast: '📲 공유할 SNS 앱을 선택해 주세요!'
+            successToast: tr('toastSelectSnsApp')
           });
         } catch (err) {
           console.error('SNS image share failed:', err);
@@ -8296,9 +8321,9 @@
         getAudioContext();
         const saveBtn = document.getElementById('actionDownloadImgBtn');
         const saveLabel = document.getElementById('actionDownloadImgLabel');
-        const prevLabel = saveLabel ? saveLabel.textContent : '이미지 저장';
+        const prevLabel = saveLabel ? saveLabel.textContent : tr('shareSaveImgLabel');
         if (saveBtn) saveBtn.disabled = true;
-        if (saveLabel) saveLabel.textContent = '저장 중...';
+        if (saveLabel) saveLabel.textContent = tr('toastSavingInProgress');
 
         try {
           await drawReceiptCardToPng(
@@ -8640,13 +8665,19 @@
         }
       }
 
+      let adMobBannerSyncTimer = null;
+
       function setAdBannerSuppressed(key, suppressed) {
         if (suppressed) {
           adMobBannerSuppressors.add(key);
         } else {
           adMobBannerSuppressors.delete(key);
         }
-        syncAdMobBannerVisibility();
+        if (adMobBannerSyncTimer) clearTimeout(adMobBannerSyncTimer);
+        adMobBannerSyncTimer = setTimeout(() => {
+          adMobBannerSyncTimer = null;
+          syncAdMobBannerVisibility();
+        }, 80);
       }
 
       let isUmpPrivacyOptionsRequired = false;
