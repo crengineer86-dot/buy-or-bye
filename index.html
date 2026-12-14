@@ -21,14 +21,14 @@
   <meta property="og:description" content="🔥 Buy it vs 🛑 Skip it! Roast my impulse buy and help me decide." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://crengineer86-dot.github.io/buy-or-bye/" />
-  <meta property="og:image" content="https://crengineer86-dot.github.io/buy-or-bye/kakao-share-banner.png?v=2" />
+  <meta property="og:image" content="https://crengineer86-dot.github.io/buy-or-bye/kakao-share-banner.png?v=3" />
   <meta property="og:image:width" content="800" />
   <meta property="og:image:height" content="400" />
   <meta property="og:image:alt" content="Buy or Bye - Impulse Roast Calculator" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="💸 Buy or Bye? - Help Me Decide!" />
   <meta name="twitter:description" content="🔥 Buy it vs 🛑 Skip it! Roast my impulse buy and help me decide." />
-  <meta name="twitter:image" content="https://crengineer86-dot.github.io/buy-or-bye/kakao-share-banner.png?v=2" />
+  <meta name="twitter:image" content="https://crengineer86-dot.github.io/buy-or-bye/kakao-share-banner.png?v=3" />
   <!-- Multi-language Locale Bundles (ko, en, ja, zh-TW) & i18n Engine -->
   <script src="locales/ko.js"></script>
   <script src="locales/en.js"></script>
@@ -1370,8 +1370,8 @@
       <div class="p-4 space-y-3.5 flex-1">
         <!-- 최종 판정 헤드라인 카드 -->
         <section class="bg-white rounded-3xl p-5 shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-slate-100">
-          <div class="flex items-center gap-2 mb-2.5">
-            <span id="verdictClosedBadge" class="inline-flex items-center gap-1 bg-slate-100 text-[#475569] text-[11px] font-extrabold px-2.5 py-1 rounded-full">
+          <div class="flex items-center gap-2 mb-2">
+            <span id="verdictClosedBadge" class="inline-flex items-center gap-1 text-[#64748B] text-[11.5px] font-bold">
               ● 아직 투표자가 없어요 • 0명 참여
             </span>
           </div>
@@ -7883,7 +7883,7 @@
 
         const topGroup = rankedGroups[0];
         const topPct = totalSaved > 0 ? Number(((topGroup.totalAmount / totalSaved) * 100).toFixed(1)) : 0;
-        const topCatBadgeHtml = `<span class="inline-flex items-center justify-center text-center font-black text-[#3182F6] bg-[#EFF6FF] px-2 py-0.5 rounded-lg border border-[#BFDBFE] align-middle ml-1 mr-0 leading-none whitespace-nowrap">${escapeHtml(topGroup.categoryName)}</span>`;
+        const topCatBadgeHtml = `<span class="inline-flex items-center justify-center text-center font-black text-[#3182F6] bg-[#EFF6FF] px-2 py-0.5 rounded-lg border border-[#BFDBFE] align-middle ml-1 ${currentLang === 'en' ? 'mr-1' : 'mr-0'} leading-none whitespace-nowrap">${escapeHtml(topGroup.categoryName)}</span>`;
         const topAmtStrongHtml = `<strong class="text-[#3182F6]">${fmtMoney(topGroup.totalAmount)}</strong>`;
 
         insightCardEl.innerHTML = `
