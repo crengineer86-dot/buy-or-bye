@@ -5814,7 +5814,9 @@
       document.getElementById('backFromVerdictToMainBtn').addEventListener('click', () => switchScreen('main'));
       document.getElementById('verdictStillWantBtn').addEventListener('click', () => switchScreen('main'));
 
-      const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.buyorbye.app';
+      const APP_PACKAGE_NAME = 'com.buyorbye.app';
+      const APP_DEEP_LINK_SCHEME = 'buyorbye';
+      const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${APP_PACKAGE_NAME}`;
 
       function isNativeAppEnv() {
         const cap = window.Capacitor;
@@ -5830,7 +5832,7 @@
       function openBuyOrByeAppOrPlayStore() {
         const isAndroid = /Android/i.test(navigator.userAgent || '');
         if (isAndroid) {
-          const intentUrl = `intent://open#Intent;scheme=https;package=com.buyorbye.app;S.browser_fallback_url=${encodeURIComponent(PLAY_STORE_URL)};end`;
+          const intentUrl = `intent://open#Intent;scheme=${APP_DEEP_LINK_SCHEME};package=${APP_PACKAGE_NAME};S.browser_fallback_url=${encodeURIComponent(PLAY_STORE_URL)};end`;
           window.location.href = intentUrl;
           return;
         }

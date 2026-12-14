@@ -181,10 +181,28 @@ jobs:
                   1,
               )
 
+          if 'android:scheme="buyorbye"' not in manifest:
+              deep_link_filter = (
+                  '\n            <intent-filter>\n'
+                  '                <action android:name="android.intent.action.VIEW" />\n'
+                  '                <category android:name="android.intent.category.DEFAULT" />\n'
+                  '                <category android:name="android.intent.category.BROWSABLE" />\n'
+                  '                <data android:scheme="buyorbye" />\n'
+                  '            </intent-filter>'
+              )
+              manifest = re.sub(
+                  r'(<intent-filter>\s*<action android:name="android\.intent\.action\.MAIN"\s*/>\s*<category android:name="android\.intent\.category\.LAUNCHER"\s*/>\s*</intent-filter>)',
+                  r'\1' + deep_link_filter,
+                  manifest,
+                  count=1,
+              )
+
           manifest_path.write_text(manifest, encoding="utf-8")
           final_manifest = manifest_path.read_text(encoding="utf-8")
           assert "com.google.android.gms.permission.AD_ID" in final_manifest, "AD_ID permission missing!"
           assert "ca-app-pub-6043260345107225~6812652406" in final_manifest, "AdMob APPLICATION_ID missing!"
+          assert "android.intent.category.BROWSABLE" in final_manifest, "BROWSABLE deep link intent-filter missing!"
+          assert 'android:scheme="buyorbye"' in final_manifest, "buyorbye deep link scheme missing!"
 
           # 2. Localized strings.xml (Default EN + ko, ja, zh-rTW, zh-rHK)
           strings_path = Path("android/app/src/main/res/values/strings.xml")
