@@ -159,7 +159,7 @@
     const s = String(raw).trim().toLowerCase();
     if (s === 'ko' || s.startsWith('ko-')) return 'ko';
     if (s === 'ja' || s.startsWith('ja-')) return 'ja';
-    if (s === 'zh-tw' || s === 'zh-hk' || s === 'zh-mo' || s.startsWith('zh-hant')) return 'zh-TW';
+    if (s === 'zh' || s === 'zh-tw' || s === 'zh-hk' || s === 'zh-mo' || s.startsWith('zh-hant')) return 'zh-TW';
     if (s === 'en' || s.startsWith('en-')) return 'en';
     return null;
   }

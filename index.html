@@ -45,7 +45,7 @@
   <noscript><link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" /></noscript>
   <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" media="print" onload="this.media='all'" />
   <script>
-    if (/[?&]room=/.test(window.location.search)) {
+    if (/[?&](room|poll|pollId)=/.test(window.location.search)) {
       document.documentElement.classList.add('boot-poll-entry');
     }
   </script>
@@ -148,7 +148,7 @@
     }
 
     /* 설정 모달 내 4개 언어 버튼 고유 서체·굵기·높이 고정 (앱 언어 전환 시 흔들림 방지) */
-    html .lang-choice-btn {
+    html[lang] button.lang-choice-btn {
       height: 42px !important;
       line-height: 1 !important;
       display: inline-flex !important;
@@ -158,20 +158,20 @@
       letter-spacing: 0 !important;
       box-sizing: border-box !important;
     }
-    html .lang-choice-btn[lang="ko"] {
+    html[lang] button.lang-choice-btn[lang="ko"] {
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif !important;
     }
-    html .lang-choice-btn[lang="en"] {
+    html[lang] button.lang-choice-btn[lang="en"] {
       font-family: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important;
     }
-    html .lang-choice-btn[lang="ja"] {
+    html[lang] button.lang-choice-btn[lang="ja"] {
       font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif !important;
     }
-    html .lang-choice-btn[lang="zh-TW"] {
+    html[lang] button.lang-choice-btn[lang="zh-TW"] {
       font-family: 'Noto Sans TC', 'PingFang TC', sans-serif !important;
     }
     /* 설정 모달 내 6개 통화 버튼 서체·자간·굵기·높이 고정 (앱 언어 전환 시 흔들림 방지) */
-    html .cur-choice-btn {
+    html[lang] button.cur-choice-btn {
       font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important;
       font-weight: 700 !important;
       letter-spacing: 0 !important;
@@ -1426,7 +1426,7 @@
                 <span id="verdictBuyPct" class="text-[16px] font-black text-[#64748B]">0%</span>
               </div>
               <p id="verdictBuyCount" class="text-[12px] font-extrabold text-[#475569] mt-1.5">질러라 (0명)</p>
-              <p id="verdictBuyQuote" data-i18n="pollOptionAText" class="text-[11px] text-[#94A3B8] mt-0.5">"인생 한 번 뿐 질러라! 💸"</p>
+              <p id="verdictBuyQuote" data-i18n="pollOptionAText" class="text-[11px] text-[#64748B] mt-0.5">"인생 한 번 뿐 질러라! 💸"</p>
             </div>
 
             <!-- 우측(2번): 참아라 -->
@@ -2347,7 +2347,7 @@
           if (krwPerUse <= 1500) return '껌 한 통/버스비보다 싼 완전 혜자템! 🚀';
           if (krwPerUse <= 5000) return '☕ 커피 한 잔 값으로 매일 뽕 뽑기 가능!';
           if (krwPerUse <= 15000) return '🍱 든든한 국밥 한 그릇 값으로 충분히 가치 있어요!';
-          return '💸 조금 비싸요! 며칠만 더 고민해볼까요? 🤔';
+          return '🛑 당장 창 닫아! 3일 뒤 방구석 먼지행 예약!';
         }
         if (currentLang === 'en') {
           if (currentCurrency === 'GBP') {
@@ -2738,8 +2738,17 @@
         isSharedRoomEntry = false;
       }
 
-      function getShareBaseUrl() {
-        return PUBLIC_WEB_URL;
+      const SHARE_PAGE_BY_LANG = {
+        ko: 'index.html',
+        en: 'share-en.html',
+        ja: 'share-ja.html',
+        'zh-TW': 'share-zh.html'
+      };
+
+      function getShareBaseUrl(lang = currentLang) {
+        const base = PUBLIC_WEB_URL.endsWith('/') ? PUBLIC_WEB_URL : `${PUBLIC_WEB_URL}/`;
+        const page = SHARE_PAGE_BY_LANG[lang] || 'index.html';
+        return `${base}${page}`;
       }
 
       function generateShareUrl({ syncDb = true } = {}) {
@@ -2761,12 +2770,20 @@
         if (meta.mode === 'allowance' && meta.allow > 0) {
           params.set('allow', String(meta.allow));
         }
-        return `${getShareBaseUrl()}?${params.toString()}`;
+        return `${getShareBaseUrl(currentLang)}?${params.toString()}`;
       }
 
       function applyShareUrlParamsOnBoot() {
         const params = new URLSearchParams(window.location.search);
-        const roomParam = (params.get('room') || '').trim();
+        // URL 쿼리의 lang 파라미터를 localStorage / 브라우저 언어보다 최우선 적용
+        if (params.has('lang')) {
+          const bootLangParam = I18N ? I18N.normalizeLang(params.get('lang')) : null;
+          if (bootLangParam) {
+            currentLang = bootLangParam;
+            document.documentElement.lang = currentLang;
+          }
+        }
+        const roomParam = (params.get('room') || params.get('poll') || params.get('pollId') || '').trim();
         if (!roomParam) return false;
 
         const prevRoomId = state.roomId;
@@ -4804,7 +4821,7 @@
           if (rtdb && state.roomId && !isSharedRoomEntry) {
             ensureRoomCreatedInDb(state.roomId);
           }
-          showToast('📸 제품 사진이 첨부되었어요! (투표판에서도 볼 수 있어요)');
+          showToast(tr('toastPhotoAttached'));
         };
         img.src = String(dataUrl);
       }
@@ -4826,7 +4843,7 @@
           }
         } catch (err) {
           console.error('Android gallery pick error:', err);
-          showToast('⚠️ 앨범에서 사진을 불러오지 못했어요');
+          showToast(tr('toastPhotoLoadFail'));
         }
       };
 
@@ -4871,7 +4888,7 @@
           if (rtdb && state.roomId && !isSharedRoomEntry) {
             ensureRoomCreatedInDb(state.roomId);
           }
-          showToast('🗑️ 첨부된 제품 사진을 삭제했어요');
+          showToast(tr('toastPhotoRemoved'));
         });
       }
       [itemPhotoCameraInput, itemPhotoGalleryInput].forEach((inputEl) => {
@@ -5228,7 +5245,7 @@
         if (!useCountCustomInputEl) return;
         const intVal = sanitizeUseCountIntInput();
         if (Number.isNaN(intVal) || intVal <= 0) {
-          if (!silentIfInvalid) showToast('1 이상의 정수를 입력해 주세요');
+          if (!silentIfInvalid) showToast(tr('toastIntRequired'));
           closeUseCountInlineEditor();
           return;
         }
@@ -5322,7 +5339,7 @@
         const priceToSave = state.itemPrice;
 
         if (!trimmedName || priceToSave <= 0) {
-          showToast('물건 이름과 가격을 먼저 입력해 주세요!');
+          showToast(tr('toastItemPriceRequired'));
           return false;
         }
 
@@ -5342,7 +5359,7 @@
             const cardEl = document.getElementById('savingChallengeCard');
             if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
-          showToast('이미 방금 참아낸 물건이에요! 새로운 지름신을 입력해 보세요 😉');
+          showToast(tr('toastAlreadySkipped'));
           return false;
         }
 
@@ -5524,7 +5541,7 @@
           }
         } catch (err) {
           console.error('Vote transaction failed:', err);
-          showToast('⚠️ 실시간 투표 동기화가 지연되고 있어요. 잠시 후 다시 시도해 주세요.');
+          showToast(tr('toastVoteSyncDelay'));
         } finally {
           isVoteProcessing = false;
           if (pendingVoteRoomId && (pendingVoteDelta.buy !== 0 || pendingVoteDelta.bye !== 0)) {
@@ -5540,7 +5557,7 @@
         const prevVote = getLocalVote(roomId);
         const prevBuy = Math.max(0, Number(state.pollBuyVotes) || 0);
         const prevBye = Math.max(0, Number(state.pollByeVotes) || 0);
-        const choiceLabel = choice === 'buy' ? '💸 [인생 한 번뿐 질러라]' : '🛑 [정신 차려 텅장이야]';
+        const choiceLabel = choice === 'buy' ? tr('voteChoiceBuy') : tr('voteChoiceBye');
 
         // 1) 낙관적 UI 즉시 반영 (0ms 딜레이 없이 연속 터치도 100% 반응)
         let buy = prevBuy;
@@ -5558,7 +5575,7 @@
           setLocalVote(roomId, null);
           const btnEl = document.getElementById(choice === 'buy' ? 'voteBuyBtn' : 'voteByeBtn');
           if (btnEl) btnEl.blur();
-          showToast('↩️ 선택했던 투표를 취소했어요!');
+          showToast(tr('toastVoteCanceled'));
         } else if (prevVote === 'buy' || prevVote === 'bye') {
           if (prevVote === 'buy') {
             buy = Math.max(0, buy - 1);
@@ -5572,7 +5589,7 @@
             dBuy = 1;
           }
           setLocalVote(roomId, choice);
-          showToast(`🔄 ${choiceLabel} 의견으로 투표를 변경했어요!`);
+          showToast(tr('toastVoteChanged', { choice: choiceLabel }));
         } else {
           if (choice === 'buy') {
             buy += 1;
@@ -5582,7 +5599,7 @@
             dBye = 1;
           }
           setLocalVote(roomId, choice);
-          showToast(`${choiceLabel}에 소중한 1표가 반영되었어요!`);
+          showToast(tr('toastVoteCast', { choice: choiceLabel }));
         }
 
         state.pollBuyVotes = buy;
@@ -5626,7 +5643,7 @@
         const input = document.getElementById('newPollCommentInput');
         const text = input.value.trim();
         if (!text) {
-          showToast('참견 댓글 내용을 입력해 주세요!');
+          showToast(tr('toastCommentEmpty'));
           return;
         }
         const roomId = ensureRoomId();
@@ -5659,13 +5676,13 @@
             await ensureRoomCreatedInDb(roomId);
             await rtdb.ref(`rooms/${roomId}/comments/${commentId}`).set(newComment);
             attachRoomListener(roomId);
-            showToast('💬 실시간 팩폭 참견이 등록되었어요!');
+            showToast(tr('toastCommentPostedLive'));
           } catch (err) {
             console.error('Firebase comment save failed:', err);
-            showToast('⚠️ 서버 동기화에 실패했어요. 네트워크 상태를 확인해 주세요.');
+            showToast(tr('toastServerSyncFail'));
           }
         } else {
-          showToast('💬 팩폭 참견이 등록되었어요!');
+          showToast(tr('toastCommentPosted'));
         }
       }
 
@@ -5673,7 +5690,7 @@
         if (!isMyComment({ id: commentId })) return;
         const trimmed = String(nextText || '').trim();
         if (!trimmed) {
-          showToast('수정할 댓글 내용을 입력해 주세요!');
+          showToast(tr('toastCommentEditEmpty'));
           return;
         }
         const roomId = ensureRoomId();
@@ -5699,17 +5716,17 @@
               text: trimmed,
               edited: true
             });
-            showToast('✏️ 팩폭 댓글이 수정되었어요!');
+            showToast(tr('toastCommentEdited'));
           } catch (err) {
             console.error('Firebase comment edit failed:', err);
             target.text = prevText;
             target.edited = prevEdited;
             saveState();
             renderPollAndVerdict();
-            showToast('⚠️ 댓글 수정 동기화에 실패했어요.');
+            showToast(tr('toastCommentEditFail'));
           }
         } else {
-          showToast('✏️ 팩폭 댓글이 수정되었어요!');
+          showToast(tr('toastCommentEdited'));
         }
       }
 
@@ -5728,17 +5745,17 @@
         if (rtdb) {
           try {
             await rtdb.ref(`rooms/${roomId}/comments/${commentId}`).remove();
-            showToast('🗑️ 내가 쓴 팩폭 댓글을 삭제했어요.');
+            showToast(tr('toastCommentDeleted'));
           } catch (err) {
             console.error('Firebase comment delete failed:', err);
             state.pollComments = prevList;
             markCommentAsMine(commentId);
             saveState();
             renderPollAndVerdict();
-            showToast('⚠️ 댓글 삭제 동기화에 실패했어요.');
+            showToast(tr('toastCommentDeleteFail'));
           }
         } else {
-          showToast('🗑️ 내가 쓴 팩폭 댓글을 삭제했어요.');
+          showToast(tr('toastCommentDeleted'));
         }
       }
 
@@ -6699,10 +6716,10 @@
               return;
             }
           }
-          showToast('📱 이 브라우저에서는 위 이미지를 길게 눌러 [사진 앱에 저장]해 주세요!');
+          showToast(tr('toastImgLongPressBrowser'));
         } catch (err) {
           if (err && err.name === 'AbortError') return;
-          showToast('📱 위 이미지를 길게 눌러 [사진 앱에 저장]해 주세요!');
+          showToast(tr('toastImgLongPress'));
         }
       });
 
@@ -6710,7 +6727,7 @@
         if (!fallbackImagePayload) return;
         const { dataUrl, blob, filename } = fallbackImagePayload;
         if (blob) {
-          triggerBlobDownload(blob, filename, '📥 이미지 다운로드를 요청했어요!');
+          triggerBlobDownload(blob, filename, tr('toastImgDownloadReq'));
           return;
         }
         const link = document.createElement('a');
@@ -6719,7 +6736,7 @@
         document.body.appendChild(link);
         link.click();
         link.remove();
-        showToast('📥 이미지 다운로드를 요청했어요!');
+        showToast(tr('toastImgDownloadReq'));
       });
 
       // 모바일(Capacitor Native Share / Web Share API 파일 공유) 우선 + PC/인앱브라우저 폴백 통합 이미지 저장·공유기
@@ -6762,7 +6779,7 @@
             if (bridgeResult === 'OK') {
               playShutterSound();
               triggerHaptic(40);
-              showToast(successToast || '✅ 앨범에 고화질 영수증 이미지가 저장되었어요!');
+              showToast(successToast || tr('toastImgSavedSuccess'));
               return 'android-gallery-bridge';
             }
             console.warn('AndroidGalleryBridge non-OK result:', bridgeResult);
@@ -6856,7 +6873,7 @@
         if (mobile && preferShareOnMobile) {
           const fallbackUrl = await getDataUrl();
           openImageSaveFallbackModal(fallbackUrl, blob, filename, shareTitle, shareText);
-          showToast('📱 [공유 / 앨범 저장] 또는 이미지를 길게 눌러 앨범에 저장해 주세요!');
+          showToast(tr('toastImgSaveGuide'));
           return 'mobile-fallback-modal';
         }
 
@@ -7356,17 +7373,17 @@
       async function drawLevelCertCardToPng(filename) {
         try {
           const isReportMode = currentLevelModalMode === 'report';
-          showToast(isReportMode ? '📸 절약 성과 보고서 이미지를 만들고 있어요...' : '📸 레벨 인증 카드 이미지를 만들고 있어요...');
+          showToast(isReportMode ? tr('toastMakingReport') : tr('toastMakingLevelCard'));
           const canvas = await createLevelCertCanvas();
           await saveOrShareCanvasImage(canvas, {
             filename,
             shareTitle: isReportMode ? '긴급 절약 성과 보고서' : '나의 짠테크 레벨 인증 카드',
             preferShareOnMobile: false,
-            successToast: '📸 찰칵! 앨범에 예쁘게 저장됐어요!'
+            successToast: tr('toastImgSavedSuccess')
           });
         } catch (err) {
           console.error(err);
-          showToast('⚠️ 이미지 저장에 실패했어요');
+          showToast(tr('toastImgSaveFail'));
         }
       }
 
@@ -7632,17 +7649,17 @@
 
       async function drawReceiptCardToPng(variant, filename, successMsg) {
         try {
-          showToast('📸 고화질 영수증 이미지를 만들고 있어요...');
+          showToast(tr('toastMakingReceipt'));
           const canvas = await createReceiptCanvas();
           await saveOrShareCanvasImage(canvas, {
             filename,
             shareTitle: '살까 말까 팩폭 영수증',
             preferShareOnMobile: false,
-            successToast: successMsg || '📸 찰칵! 앨범에 예쁘게 저장됐어요!'
+            successToast: successMsg || tr('toastImgSavedSuccess')
           });
         } catch (err) {
           console.error(err);
-          showToast('⚠️ 이미지 저장에 실패했어요');
+          showToast(tr('toastImgSaveFail'));
         }
       }
 
@@ -8174,7 +8191,7 @@
         const kakaoLabel = document.getElementById('actionShareKakaoLabel');
         const prevLabel = kakaoLabel ? kakaoLabel.textContent : tr('shareVoteLinkLabel');
         if (kakaoBtn) kakaoBtn.disabled = true;
-        if (kakaoLabel) kakaoLabel.textContent = currentLang === 'ko' ? '공유 준비 중...' : '...';
+        if (kakaoLabel) kakaoLabel.textContent = tr('toastSharePreparing');
 
         try {
           await Promise.race([
@@ -8222,13 +8239,13 @@
                 url: shareUrl
               });
             } else {
-              showToast('🔗 Vote link copied!');
+              showToast(tr('toastVoteLinkCopied'));
             }
           }
         } catch (err) {
           if (err && /cancel|abort/i.test(String(err.message || err))) return;
           console.error('Vote link share failed:', err);
-          showToast(currentLang === 'ko' ? '⚠️ 카카오톡 공유 준비에 실패했어요' : '⚠️ Share failed. Link copied!');
+          showToast(currentLang === 'ko' ? '⚠️ 카카오톡 공유 준비에 실패했어요' : tr('toastShareFailLinkCopied'));
         } finally {
           if (kakaoBtn) kakaoBtn.disabled = false;
           if (kakaoLabel) kakaoLabel.textContent = prevLabel;
@@ -8244,9 +8261,9 @@
 
         const snsBtn = document.getElementById('actionShareSnsImmediateBtn');
         const snsLabel = document.getElementById('actionShareSnsLabel');
-        const prevLabel = snsLabel ? snsLabel.textContent : 'SNS 공유';
+        const prevLabel = snsLabel ? snsLabel.textContent : tr('shareSnsLabel');
         if (snsBtn) snsBtn.disabled = true;
-        if (snsLabel) snsLabel.textContent = '공유 준비 중...';
+        if (snsLabel) snsLabel.textContent = tr('toastSharePreparing');
 
         try {
           const [receiptCanvas] = await Promise.all([
@@ -8267,7 +8284,7 @@
           });
         } catch (err) {
           console.error('SNS image share failed:', err);
-          showToast('⚠️ SNS 공유 이미지 준비에 실패했어요');
+          showToast(tr('toastSnsImgFail'));
         } finally {
           if (snsBtn) snsBtn.disabled = false;
           if (snsLabel) snsLabel.textContent = prevLabel;

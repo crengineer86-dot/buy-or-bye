@@ -83,7 +83,7 @@
     langCurrencyUpdatedToast: '⚙️ 已套用設定',
     // Share sheet & Receipt
     shareSheetTitle: '分享毒舌收據',
-    shareSheetSub: '找朋友投票或直接分享收據圖',
+    shareSheetSub: '丟進群組讓朋友毒舌公審一下',
     shareKakaoLabel: '找朋友投票',
     shareVoteLinkLabel: '找朋友投票',
     shareSnsLabel: '分享收據圖',
@@ -114,7 +114,7 @@
     // Poll & Verdict
     pollHeaderBack: '← 回首頁',
     pollHeaderTitle: '即時好友投票板',
-    pollSosBadge: '🆘 荷包求救 SOS 抵達！',
+    pollSosBadge: '🆘 荷包發出求救訊號！',
     pollHeroLine1: '這個到底該不該買？',
     pollHeroLine2: '快來決定我荷包的命運！',
     pollPhotoNone: '無照片',
@@ -148,7 +148,7 @@
     reportSaveBtn: '💾 儲存報告圖片',
     reportDeclaration: '「這次真的只買一個最需要的 🙏」',
     // Share messages
-    shareTextTemplate: '這個該不該買？「{item} ({price})」快來幫我滅火或推坑！👇 {url}',
+    shareTextTemplate: '快來打醒我！「{item} ({price})」到底該買還是滅火？👇 {url}',
     categories: {
       '☕': '咖啡・甜點',
       '🍗': '外送・宵夜・美食',
@@ -172,7 +172,7 @@
       '綠燈放行！再猶豫下去只會一直惦記它。'
     ],
     roastsThink: [
-      '先放購物車冷靜 48 小時，明天醒來還想要再說。',
+      '先放購物車冷靜 48 小時，後天還念念不忘再說。',
       '說實話，你是真的需要，還是只是半夜滑手機太無聊？'
     ],
     roastsBye: [
@@ -298,8 +298,8 @@
     verdictHeadBye: '在朋友的強力滅火下<br /><span class="text-rose-600">購買申請已遭駁回！🚨</span>',
     verdictHeadTie: '正反意見勢均力敵！<br /><span class="text-[#3182F6]">再放購物車冷靜一下吧 ⚖️</span>',
     verdictSubEmpty: '尚未收到投票，快傳給朋友收集第一張毒舌選票！',
-    verdictSubBuy: '有 {pct}% 的朋友支持你偶爾犒賞自己一下。',
-    verdictSubBye: '有 {pct}% 的朋友果斷出手幫你守住荷包。',
+    verdictSubBuy: '有 {pct}% 的朋友瘋狂推坑，勸你別忍了！',
+    verdictSubBye: '有 {pct}% 的朋友狠心滅火，硬是把你拉回來了。',
     verdictSubTie: '推坑跟滅火的票數剛好一半一半。',
     verdictStatusPending: '猶豫中的商品',
     verdictStatusApproved: '已批准商品',
@@ -310,7 +310,7 @@
     verdictValWaitDesc: '還沒有人投票！分享連結讓朋友投下第一票吧。',
     verdictValBuyHours: '批准消費代價：{n} 小時工時！',
     verdictValBuyAllowance: '批准消費代價：{n} 天份零用錢！',
-    verdictValBuyDescHours: '雖然約等於 {days} 天薪水，但朋友一致支持你買！',
+    verdictValBuyDescHours: '約 {days} 天薪水，但朋友還是力挺你衝！',
     verdictValBuyDescAllowance: '雖然約佔月零用錢 {pct}%，但朋友支持你入手！',
     verdictValByeHours: '守住的血汗工時：{n} 小時！',
     verdictValByeAllowance: '守住的零用錢：{n} 天份！',
@@ -344,7 +344,7 @@
     verdictSaveBtnBye: '把 {price} 加入存錢挑戰 🐷',
     verdictStillBtnBefore: '計算其他商品（回首頁）',
     verdictStillBtnBuy: '決定好了！（回首頁）',
-    verdictStillBtnBye: '還是有點心動（回首頁）',
+    verdictStillBtnBye: '我還是不甘心…（回首頁）',
     verdictStillBtnTie: '回首頁再考慮看看',
     receiptSaveBannerLine1: '至今忍住 {count} 次，累積省下 {amount}！',
     receiptSaveBannerLine2: '目前等級: {level} • {next}',
@@ -357,6 +357,41 @@
     imgFallbackDownloadBtn: '📥 下載圖片',
     canvasDangerPrefix: '🚨 購物警報！',
     canvasSafePrefix: '💚 安心消費！',
-    canvasPollPrompt: '快來幫我投票決定買不買 👇'
+    canvasPollPrompt: '快來幫我投票決定買不買 👇',
+    // Vote choice labels & System toasts
+    voteChoiceBuy: '衝啦',
+    voteChoiceBye: '滅火',
+    toastPhotoAttached: '📸 已附加商品照片！（投票板也能看到喔）',
+    toastPhotoLoadFail: '⚠️ 無法從相簿讀取照片',
+    toastPhotoRemoved: '🗑️ 已刪除附加的商品照片',
+    toastIntRequired: '請輸入 1 以上的整數',
+    toastItemPriceRequired: '請先輸入商品名稱與價格！',
+    toastAlreadySkipped: '這筆剛剛已經忍住過囉！換個新目標挑戰吧 😉',
+    toastVoteSyncDelay: '⚠️ 即時投票同步延遲中，請稍後再試。',
+    toastVoteCanceled: '↩️ 已取消原本的投票！',
+    toastVoteChanged: '🔄 已將投票改為「{choice}」！',
+    toastVoteCast: '已成功投給「{choice}」！',
+    toastCommentEmpty: '請輸入毒舌留言內容！',
+    toastCommentPostedLive: '💬 已送出即時毒舌留言！',
+    toastServerSyncFail: '⚠️ 伺服器同步失敗，請確認網路連線。',
+    toastCommentPosted: '💬 毒舌留言已送出！',
+    toastCommentEditEmpty: '請輸入要修改的留言內容！',
+    toastCommentEdited: '✏️ 已更新毒舌留言！',
+    toastCommentEditFail: '⚠️ 留言修改同步失敗。',
+    toastCommentDeleted: '🗑️ 已刪除我的毒舌留言。',
+    toastCommentDeleteFail: '⚠️ 留言刪除同步失敗。',
+    toastImgLongPressBrowser: '📱 在此瀏覽器請長按上方圖片並選擇儲存至相簿！',
+    toastImgLongPress: '📱 請長按上方圖片儲存至相簿！',
+    toastImgDownloadReq: '📥 已開始下載圖片！',
+    toastImgSavedSuccess: '✅ 高畫質毒舌收據已儲存至相簿！',
+    toastImgSaveGuide: '📱 請點擊 [分享 / 儲存] 或長按圖片儲存至相簿！',
+    toastMakingReport: '📸 正在產生省錢成果報告圖片...',
+    toastMakingLevelCard: '📸 正在產生等級認證卡圖片...',
+    toastMakingReceipt: '📸 正在產生高畫質毒舌收據...',
+    toastImgSaveFail: '⚠️ 圖片儲存失敗',
+    toastSharePreparing: '準備分享中...',
+    toastVoteLinkCopied: '🔗 已複製投票連結！',
+    toastShareFailLinkCopied: '⚠️ 分享失敗，已為你複製連結！',
+    toastSnsImgFail: '⚠️ 準備分享圖片失敗'
   };
 })();
