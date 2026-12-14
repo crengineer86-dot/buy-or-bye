@@ -7883,7 +7883,7 @@
 
         const topGroup = rankedGroups[0];
         const topPct = totalSaved > 0 ? Number(((topGroup.totalAmount / totalSaved) * 100).toFixed(1)) : 0;
-        const topCatBadgeHtml = `<span class="inline-flex items-center justify-center text-center font-black text-[#3182F6] bg-[#EFF6FF] px-2 py-0.5 rounded-lg border border-[#BFDBFE] align-middle ml-1 ${currentLang === 'en' ? 'mr-1' : 'mr-0'} leading-none whitespace-nowrap">${escapeHtml(topGroup.categoryName)}</span>`;
+        const topCatBadgeHtml = `<span class="inline-flex items-center justify-center text-center font-black text-[#3182F6] bg-[#EFF6FF] px-2 py-0.5 rounded-lg border border-[#BFDBFE] align-middle mx-1 leading-none whitespace-nowrap">${escapeHtml(topGroup.categoryName)}</span>`;
         const topAmtStrongHtml = `<strong class="text-[#3182F6]">${fmtMoney(topGroup.totalAmount)}</strong>`;
 
         insightCardEl.innerHTML = `
