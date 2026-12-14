@@ -98,10 +98,10 @@
       --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
     }
     html[lang="en"] {
-      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     }
     html[lang="ja"] {
-      --font-sans: 'Inter', 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+      --font-sans: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
     }
     html[lang="zh-TW"] {
       --font-sans: 'Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
@@ -147,33 +147,41 @@
       font-family: var(--font-sans) !important;
     }
 
-    /* 설정 모달 내 4개 언어 버튼 고유 서체 및 굵기 고정 (앱 언어 전환 시 흔들림 방지) */
+    /* 설정 모달 내 4개 언어 버튼 고유 서체·굵기·높이 고정 (앱 언어 전환 시 흔들림 방지) */
+    html .lang-choice-btn {
+      height: 42px !important;
+      line-height: 1 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-weight: 700 !important;
+      letter-spacing: 0 !important;
+      box-sizing: border-box !important;
+    }
     html .lang-choice-btn[lang="ko"] {
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif !important;
-      font-weight: 700 !important;
-      letter-spacing: 0 !important;
     }
     html .lang-choice-btn[lang="en"] {
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important;
-      font-weight: 700 !important;
-      letter-spacing: 0 !important;
+      font-family: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important;
     }
     html .lang-choice-btn[lang="ja"] {
       font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif !important;
-      font-weight: 700 !important;
-      letter-spacing: 0 !important;
     }
     html .lang-choice-btn[lang="zh-TW"] {
       font-family: 'Noto Sans TC', 'PingFang TC', sans-serif !important;
-      font-weight: 700 !important;
-      letter-spacing: 0 !important;
     }
-    /* 설정 모달 내 6개 통화 버튼 서체·자간·굵기 고정 (앱 언어 전환 시 흔들림 방지) */
+    /* 설정 모달 내 6개 통화 버튼 서체·자간·굵기·높이 고정 (앱 언어 전환 시 흔들림 방지) */
     html .cur-choice-btn {
       font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important;
       font-weight: 700 !important;
       letter-spacing: 0 !important;
       font-variant-numeric: tabular-nums;
+      height: 38px !important;
+      line-height: 1 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-sizing: border-box !important;
     }
 
     /* 일본어·번체 중국어 자간(음수 자간 해제)·행간·보조 텍스트 최소 굵기(500) 보정 */
@@ -1697,19 +1705,19 @@
     <div id="langCurrencyModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
       <div id="langCurrencyBackdrop" class="absolute inset-0 bg-black/65 backdrop-fade opacity-0"></div>
       <div id="langCurrencyContent" class="relative z-10 w-full max-w-[360px] mx-auto bg-white rounded-3xl p-5 shadow-2xl modal-pop scale-95 opacity-0">
-        <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center justify-between mb-4 h-7">
           <div class="flex items-center gap-2">
             <svg width="18" height="18" style="width: 18px; height: 18px;" class="w-[18px] h-[18px] text-[#3182F6] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3"></circle>
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
-            <h3 id="langModalTitleEl" class="text-[16px] font-black text-[#191F28]">설정</h3>
+            <h3 id="langModalTitleEl" class="text-[16px] font-black text-[#191F28] leading-none">설정</h3>
           </div>
           <button type="button" id="closeLangCurrencyTopBtn" class="text-slate-400 hover:text-slate-700 font-bold px-1.5 cursor-pointer">✕</button>
         </div>
 
         <div class="mb-4">
-          <p id="langSectionTitleEl" class="text-[12px] font-bold text-[#64748B] mb-2">언어</p>
+          <p id="langSectionTitleEl" class="text-[12px] font-bold text-[#64748B] mb-2 h-4 leading-4">언어</p>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" lang="ko" data-set-lang="ko" class="lang-choice-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 text-[13px] font-bold text-[#191F28] bg-[#F8FAFC] hover:bg-[#EFF6FF] transition-colors cursor-pointer">한국어</button>
             <button type="button" lang="en" data-set-lang="en" class="lang-choice-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 text-[13px] font-bold text-[#191F28] bg-[#F8FAFC] hover:bg-[#EFF6FF] transition-colors cursor-pointer">English</button>
@@ -1719,7 +1727,7 @@
         </div>
 
         <div class="mb-4">
-          <p id="currencySectionTitleEl" class="text-[12px] font-bold text-[#64748B] mb-2">통화</p>
+          <p id="currencySectionTitleEl" class="text-[12px] font-bold text-[#64748B] mb-2 h-4 leading-4">통화</p>
           <div class="grid grid-cols-3 gap-2">
             <button type="button" lang="en" data-set-cur="KRW" class="cur-choice-btn py-2 px-2 rounded-xl border-2 border-slate-200 text-[12.5px] font-bold text-[#191F28] bg-[#F8FAFC] hover:bg-[#EFF6FF] transition-colors cursor-pointer">₩ KRW</button>
             <button type="button" lang="en" data-set-cur="USD" class="cur-choice-btn py-2 px-2 rounded-xl border-2 border-slate-200 text-[12.5px] font-bold text-[#191F28] bg-[#F8FAFC] hover:bg-[#EFF6FF] transition-colors cursor-pointer">$ USD</button>
@@ -1732,7 +1740,7 @@
 
         <!-- 효과음 및 진동 토글 스위치 -->
         <div class="mb-4 pt-3 border-t border-slate-100">
-          <div class="flex items-center justify-between gap-3 bg-[#F8FAFC] border border-slate-100 rounded-2xl px-3.5 py-3">
+          <div class="flex items-center justify-between gap-3 bg-[#F8FAFC] border border-slate-100 rounded-2xl px-3.5 h-[62px]">
             <div class="flex items-center gap-2.5 min-w-0">
               <span id="soundSettingIcon" class="inline-flex items-center justify-center text-[#3182F6] shrink-0">
                 <svg width="18" height="18" style="width: 18px; height: 18px;" class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1773,7 +1781,7 @@
         <button
           type="button"
           id="closeLangCurrencyBtn"
-          class="w-full bg-[#3182F6] hover:bg-[#1B64DA] text-white font-extrabold text-[13.5px] py-3 rounded-xl transition-all cursor-pointer"
+          class="w-full h-[44px] flex items-center justify-center leading-none bg-[#3182F6] hover:bg-[#1B64DA] text-white font-extrabold text-[13.5px] rounded-xl transition-all cursor-pointer"
         >
           닫기
         </button>
@@ -6441,15 +6449,15 @@
 
       const LANG_FONT_STACKS = {
         ko: "'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif",
-        en: "'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
-        ja: "'Inter', 'Noto Sans JP', 'Hiragino Sans', sans-serif",
+        en: "'Nunito', system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+        ja: "'Noto Sans JP', 'Hiragino Sans', sans-serif",
         'zh-TW': "'Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif"
       };
 
       const LANG_CANVAS_FONT_STACKS = {
         ko: "'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif",
-        en: "'Inter', -apple-system, BlinkMacSystemFont, 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif",
-        ja: "'Inter', 'Noto Sans JP', 'Hiragino Sans', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif",
+        en: "'Nunito', -apple-system, BlinkMacSystemFont, 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif",
+        ja: "'Noto Sans JP', 'Hiragino Sans', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif",
         'zh-TW': "'Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif"
       };
 
@@ -7052,12 +7060,13 @@
             if (typeof document.fonts.load === 'function') {
               if (currentLang === 'ja') {
                 fontTasks.push(document.fonts.load("700 16px 'Noto Sans JP'").catch(() => {}));
-                fontTasks.push(document.fonts.load("800 16px 'Inter'").catch(() => {}));
+                fontTasks.push(document.fonts.load("800 16px 'Noto Sans JP'").catch(() => {}));
               } else if (currentLang === 'zh-TW') {
                 fontTasks.push(document.fonts.load("700 16px 'Noto Sans TC'").catch(() => {}));
                 fontTasks.push(document.fonts.load("800 16px 'Inter'").catch(() => {}));
               } else if (currentLang === 'en') {
-                fontTasks.push(document.fonts.load("700 16px 'Inter'").catch(() => {}));
+                fontTasks.push(document.fonts.load("700 16px 'Nunito'").catch(() => {}));
+                fontTasks.push(document.fonts.load("800 16px 'Nunito'").catch(() => {}));
               }
               if (isReportCapture) {
                 fontTasks.push(document.fonts.load("1.15rem 'Nanum Pen Script'").catch(() => {}));
@@ -8289,6 +8298,7 @@
       // ==========================================
       const VARIABLE_FONT_LINKS = {
         inter: 'https://fonts.googleapis.com/css2?family=Inter:wght@400..900&display=swap',
+        en: 'https://fonts.googleapis.com/css2?family=Nunito:wght@400..900&display=swap',
         ja: 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400..900&display=swap',
         'zh-TW': 'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..900&display=swap'
       };
@@ -8304,12 +8314,12 @@
       }
 
       function ensureCjkFontLoaded(lang) {
-        if (lang === 'en' || lang === 'ja' || lang === 'zh-TW') {
-          injectStylesheetOnce('var-font-inter', VARIABLE_FONT_LINKS.inter);
-        }
-        if (lang === 'ja') {
+        if (lang === 'en') {
+          injectStylesheetOnce('var-font-nunito', VARIABLE_FONT_LINKS.en);
+        } else if (lang === 'ja') {
           injectStylesheetOnce('cjk-font-ja', VARIABLE_FONT_LINKS.ja);
         } else if (lang === 'zh-TW') {
+          injectStylesheetOnce('var-font-inter', VARIABLE_FONT_LINKS.inter);
           injectStylesheetOnce('cjk-font-zh-TW', VARIABLE_FONT_LINKS['zh-TW']);
         }
       }
@@ -8457,6 +8467,11 @@
 
       function openLangCurrencyModal() {
         setAdBannerSuppressed('langCurrencyModal', true);
+        // 설정 모달 오픈 시 4개 언어 버튼 전용 서체를 미리 로드해 클릭 시 폰트 스왑 흔들림 방지
+        injectStylesheetOnce('var-font-inter', VARIABLE_FONT_LINKS.inter);
+        injectStylesheetOnce('var-font-nunito', VARIABLE_FONT_LINKS.en);
+        injectStylesheetOnce('cjk-font-ja', VARIABLE_FONT_LINKS.ja);
+        injectStylesheetOnce('cjk-font-zh-TW', VARIABLE_FONT_LINKS['zh-TW']);
         applyGlobalI18n();
         if (!langCurrencyModal) return;
         langCurrencyModal.classList.remove('hidden');
