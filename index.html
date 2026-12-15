@@ -8259,25 +8259,16 @@
               successToast: '💬 카카오톡 공유 창을 열고 있어요!'
             });
           } else {
-            const intlShareText = tr('shareTextTemplate', {
-              item: displayName,
-              price: formattedPrice,
-              url: shareUrl
-            });
             copyTextToClipboard(shareUrl);
             const cap = window.Capacitor;
             const isCapNative = Boolean(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
             if (isCapNative && cap.Plugins && cap.Plugins.Share) {
               await cap.Plugins.Share.share({
-                title: tr('appTitle'),
-                text: intlShareText,
                 url: shareUrl,
                 dialogTitle: tr('shareVoteLinkLabel')
               });
             } else if (typeof navigator.share === 'function') {
               await navigator.share({
-                title: tr('appTitle'),
-                text: intlShareText,
                 url: shareUrl
               });
             } else {
