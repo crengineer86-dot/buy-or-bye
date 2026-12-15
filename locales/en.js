@@ -9,7 +9,7 @@
     headerWageAllowance: 'Budget',
     startAnalysisBadge: 'Roast My Purchase',
     itemLabel: 'What are you eyeing?',
-    itemPlaceholder: 'AirPods, Laptop, Sneakers, etc.',
+    itemPlaceholder: 'AirPods, Laptop, Sneakers, Gym, etc.',
     photoBtnLabel: 'Photo',
     photoTake: 'Camera',
     photoAlbum: 'Gallery',
