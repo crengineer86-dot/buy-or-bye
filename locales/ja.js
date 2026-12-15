@@ -9,7 +9,7 @@
     headerWageAllowance: 'お小遣い',
     startAnalysisBadge: '判定する',
     itemLabel: '欲しいアイテム',
-    itemPlaceholder: '例：iPhone、ノートPC、スニーカー、ラーメン等',
+    itemPlaceholder: 'iPhone、ノートPC、スニーカーなど',
     photoBtnLabel: '写真',
     photoTake: '撮影',
     photoAlbum: 'アルバム',

@@ -9,7 +9,7 @@
     headerWageAllowance: '零用錢',
     startAnalysisBadge: '幫我判定',
     itemLabel: '想買的東西',
-    itemPlaceholder: '例如：iPhone、筆電、球鞋、手搖飲...',
+    itemPlaceholder: 'iPhone、筆電、球鞋等',
     photoBtnLabel: '照片',
     photoTake: '拍照',
     photoAlbum: '相簿',

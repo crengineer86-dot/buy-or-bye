@@ -539,7 +539,7 @@
                     id="itemNameInput"
                     type="text"
                     value=""
-                    placeholder="예 : 핸드폰, 노트북, 헬스PT, 후드티, 치킨 등"
+                    placeholder="노트북, 운동화, 치킨 등"
                     class="w-full bg-[#F8FAFC] hover:bg-[#F1F5F9] focus:bg-white text-[#191F28] font-semibold text-[14.5px] rounded-2xl pl-3.5 pr-9 py-3.5 border border-transparent focus:border-[#3182F6] focus:outline-none transition-all"
                   />
                   <button
@@ -2915,31 +2915,25 @@
             ? parsed.pollComments.filter((c) => c && !LEGACY_SAMPLE_COMMENT_IDS.has(String(c.id || '')))
             : [];
 
-          let initialItemName = typeof parsed.itemName === 'string' ? parsed.itemName : '';
-          let initialItemPrice = typeof parsed.itemPrice === 'number' ? parsed.itemPrice : 0;
-          let initialUseCount = typeof parsed.useCount === 'number' ? parsed.useCount : 1;
-
-          // 이전 버전의 하드코딩된 예시값(노이즈 캔슬링 헤드폰, 350,000/750,000원, 85회)이었을 경우 빈칸 및 1회로 초기화
-          if (initialItemName === '노이즈 캔슬링 헤드폰' && (initialItemPrice === 350000 || initialItemPrice === 750000 || initialItemPrice === 0)) {
-            initialItemName = '';
-            initialItemPrice = 0;
-          }
-          if (initialUseCount === 85) {
-            initialUseCount = 1;
-          }
-
           // v5 키 정리
           try {
             localStorage.removeItem('buy_or_bye_state_v5');
           } catch (_) {}
 
+          // 앱 재실행 시 입력 항목(상품명·가격·사용횟수·사진·카테고리 아이콘)은 초기화하고,
+          // 참은 내역·누적 절약액·레벨·시급/통화/언어 설정은 그대로 유지
           return {
             ...defaultState,
             ...parsed,
-            itemName: initialItemName,
-            itemPrice: initialItemPrice,
-            useCount: Math.max(1, Math.min(3649635, Math.round(initialUseCount))),
-            customItemIcon: parsed.customItemIcon || null,
+            itemName: '',
+            itemPrice: 0,
+            useCount: 1,
+            useCountUnit: 'count',
+            useCountMonthValue: null,
+            useCountYearValue: null,
+            itemPhoto: null,
+            customItemIcon: null,
+            isChallengeLocked: false,
             isInitialized: true,
             history: loadedHistory,
             pollComments: loadedComments
@@ -5859,7 +5853,30 @@
         return false;
       }
 
+      function resetCalculationInputs() {
+        state.itemName = '';
+        state.itemPrice = 0;
+        state.useCount = 1;
+        state.useCountUnit = 'count';
+        state.useCountMonthValue = null;
+        state.useCountYearValue = null;
+        state.itemPhoto = null;
+        state.customItemIcon = null;
+        state.isChallengeLocked = false;
+        const nameInputEl = document.getElementById('itemNameInput');
+        if (nameInputEl) nameInputEl.value = '';
+        const priceInputEl = document.getElementById('itemPriceInput');
+        if (priceInputEl) priceInputEl.value = '';
+        const camInputEl = document.getElementById('itemPhotoCameraInput');
+        if (camInputEl) camInputEl.value = '';
+        const galInputEl = document.getElementById('itemPhotoGalleryInput');
+        if (galInputEl) galInputEl.value = '';
+      }
+
       function openBuyOrByeAppOrPlayStore() {
+        resetCalculationInputs();
+        saveState();
+        renderAll();
         const isAndroid = /Android/i.test(navigator.userAgent || '');
         if (isAndroid) {
           const intentUrl = `intent://open#Intent;scheme=${APP_DEEP_LINK_SCHEME};package=${APP_PACKAGE_NAME};S.browser_fallback_url=${encodeURIComponent(PLAY_STORE_URL)};end`;
