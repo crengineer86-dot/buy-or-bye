@@ -383,7 +383,7 @@
     toastImgLongPressBrowser: '📱 在此瀏覽器請長按上方圖片並選擇儲存至相簿！',
     toastImgLongPress: '📱 請長按上方圖片儲存至相簿！',
     toastImgDownloadReq: '📥 已開始下載圖片！',
-    toastImgSavedSuccess: '✅ 高畫質毒舌收據已儲存至相簿！',
+    toastImgSavedSuccess: '✅ 高畫質收據圖片已儲存至相簿！',
     toastImgSaveGuide: '📱 請點擊 [分享 / 儲存] 或長按圖片儲存至相簿！',
     toastMakingReport: '📸 正在產生省錢成果報告圖片...',
     toastMakingLevelCard: '📸 正在產生等級認證卡圖片...',
@@ -396,6 +396,9 @@
     toastSavingInProgress: '儲存中...',
     toastPreparingLevelCardBtn: '📸 正在準備卡片...',
     toastLevelCardSavedSuccess: '✅ 高畫質卡片已儲存至相簿！',
-    toastSelectSnsApp: '📲 請選擇要分享的應用程式！'
+    toastSelectSnsApp: '📲 請選擇要分享的應用程式！',
+    filePrefixReceipt: '買不買毒舌收據',
+    filePrefixSavingReport: '省錢成果報告',
+    filePrefixLevelCard: '省錢等級認證卡'
   };
 })();

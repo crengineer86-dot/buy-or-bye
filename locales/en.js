@@ -397,7 +397,7 @@
     toastImgLongPressBrowser: '📱 Long-press the image above to save it to your Photos!',
     toastImgLongPress: '📱 Long-press the image above to save it!',
     toastImgDownloadReq: '📥 Image download started!',
-    toastImgSavedSuccess: '✅ HD Roast Receipt saved to your gallery!',
+    toastImgSavedSuccess: '✅ High-res receipt saved to your gallery!',
     toastImgSaveGuide: '📱 Tap [Share / Save] or long-press the image to save!',
     toastMakingReport: '📸 Generating your Saving Report image...',
     toastMakingLevelCard: '📸 Generating your Level Card image...',
@@ -410,6 +410,9 @@
     toastSavingInProgress: 'Saving...',
     toastPreparingLevelCardBtn: '📸 Preparing Card...',
     toastLevelCardSavedSuccess: '✅ HD Card image saved to your gallery!',
-    toastSelectSnsApp: '📲 Choose an app to share!'
+    toastSelectSnsApp: '📲 Choose an app to share!',
+    filePrefixReceipt: 'buy_or_bye_receipt',
+    filePrefixSavingReport: 'saving_report',
+    filePrefixLevelCard: 'saving_level_card'
   };
 })();

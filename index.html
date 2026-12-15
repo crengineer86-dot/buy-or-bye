@@ -6485,9 +6485,7 @@
         try {
           const canvas = await createLevelCertCanvas();
           await saveOrShareCanvasImage(canvas, {
-            filename: isReportMode
-              ? `buy_or_bye_saving_report_${Date.now()}.png`
-              : `buy_or_bye_level_card_${Date.now()}.png`,
+            filename: `${isReportMode ? tr('filePrefixSavingReport') : tr('filePrefixLevelCard')}_${Date.now()}.png`,
             shareTitle: isReportMode ? tr('reportHeaderTag') : tr('levelCertTag'),
             preferShareOnMobile: true,
             imageOnlyShare: true,
@@ -7711,7 +7709,7 @@
           btn.textContent = tr('toastPreparingLevelCardBtn');
         }
         try {
-          const prefix = currentLevelModalMode === 'report' ? '긴급_절약성과보고서' : '짠테크_레벨인증카드';
+          const prefix = currentLevelModalMode === 'report' ? tr('filePrefixSavingReport') : tr('filePrefixLevelCard');
           await drawLevelCertCardToPng(`${prefix}_${Date.now()}.png`);
         } finally {
           if (btn) {
@@ -8304,8 +8302,8 @@
             ])
           ]);
           await saveOrShareCanvasImage(receiptCanvas, {
-            filename: `살까말까_팩폭영수증_${Date.now()}.png`,
-            shareTitle: '살까 말까 팩폭 영수증',
+            filename: `${tr('filePrefixReceipt')}_${Date.now()}.png`,
+            shareTitle: tr('receiptTitle'),
             copyTextOnShare: shareUrl,
             preferShareOnMobile: true,
             imageOnlyShare: true,
@@ -8333,8 +8331,8 @@
         try {
           await drawReceiptCardToPng(
             'neutral',
-            `살까말까_팩폭영수증_${Date.now()}.png`,
-            '✅ 앨범에 고화질 영수증 이미지가 저장되었어요!'
+            `${tr('filePrefixReceipt')}_${Date.now()}.png`,
+            tr('toastImgSavedSuccess')
           );
         } finally {
           if (saveBtn) saveBtn.disabled = false;

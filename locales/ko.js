@@ -399,6 +399,9 @@
     toastSavingInProgress: '저장 중...',
     toastPreparingLevelCardBtn: '📸 인증 카드 준비 중...',
     toastLevelCardSavedSuccess: '✅ 앨범에 고화질 카드 이미지가 저장되었어요!',
-    toastSelectSnsApp: '📲 공유할 앱을 선택해 주세요!'
+    toastSelectSnsApp: '📲 공유할 앱을 선택해 주세요!',
+    filePrefixReceipt: '살까말까_팩폭영수증',
+    filePrefixSavingReport: '긴급_절약성과보고서',
+    filePrefixLevelCard: '짠테크_레벨인증카드'
   };
 })();

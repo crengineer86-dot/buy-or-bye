@@ -383,7 +383,7 @@
     toastImgLongPressBrowser: '📱 このブラウザでは上の画像を長押しして保存してください！',
     toastImgLongPress: '📱 上の画像を長押しして写真アプリに保存してください！',
     toastImgDownloadReq: '📥 画像のダウンロードを開始しました！',
-    toastImgSavedSuccess: '✅ 高画質レシート画像を保存しました！',
+    toastImgSavedSuccess: '✅ 高画質レシート画像をアルバムに保存しました！',
     toastImgSaveGuide: '📱 [シェア / 保存]または画像を長押しして保存してください！',
     toastMakingReport: '📸 節約成果レポート画像を作成中...',
     toastMakingLevelCard: '📸 レベル認定カード画像を作成中...',
@@ -396,6 +396,9 @@
     toastSavingInProgress: '保存中...',
     toastPreparingLevelCardBtn: '📸 カード準備中...',
     toastLevelCardSavedSuccess: '✅ 高画質カード画像を保存しました！',
-    toastSelectSnsApp: '📲 シェアするアプリを選んでね！'
+    toastSelectSnsApp: '📲 シェアするアプリを選んでね！',
+    filePrefixReceipt: '衝動買いツッコミレシート',
+    filePrefixSavingReport: '節約成果レポート',
+    filePrefixLevelCard: '節約レベル認定カード'
   };
 })();
