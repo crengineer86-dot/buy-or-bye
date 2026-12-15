@@ -9,7 +9,7 @@
     headerWageAllowance: '용돈',
     startAnalysisBadge: '소비 분석 시작하기',
     itemLabel: '사고 싶은 아이템',
-    itemPlaceholder: '노트북, 운동화, 치킨, 헬스PT 등',
+    itemPlaceholder: '노트북, 운동화, 치킨, 요가, 헬스PT 등',
     photoBtnLabel: '사진',
     photoTake: '촬영',
     photoAlbum: '앨범',
