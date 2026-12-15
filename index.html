@@ -2315,9 +2315,9 @@
     (function () {
       const STORAGE_KEY = 'buy_or_bye_state_v6';
       const I18N = window.BuyOrByeI18n;
-      const initialLocale = I18N ? I18N.detectInitialLocale() : { lang: 'ko', currency: 'KRW' };
-      let currentLang = initialLocale.lang || 'ko';
-      let currentCurrency = initialLocale.currency || 'KRW';
+      const initialLocale = I18N ? I18N.detectInitialLocale() : { lang: 'en', currency: 'USD' };
+      let currentLang = initialLocale.lang || 'en';
+      let currentCurrency = initialLocale.currency || 'USD';
 
       function tr(key, vars) {
         return I18N ? I18N.t(currentLang, key, vars) : key;
