@@ -5874,9 +5874,6 @@
       }
 
       function openBuyOrByeAppOrPlayStore() {
-        resetCalculationInputs();
-        saveState();
-        renderAll();
         const isAndroid = /Android/i.test(navigator.userAgent || '');
         if (isAndroid) {
           const intentUrl = `intent://open#Intent;scheme=${APP_DEEP_LINK_SCHEME};package=${APP_PACKAGE_NAME};S.browser_fallback_url=${encodeURIComponent(PLAY_STORE_URL)};end`;
