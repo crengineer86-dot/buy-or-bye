@@ -64,6 +64,26 @@
       allowanceChipLabelsIntl: ['$200', '$350', '$500', '$800', '$1.2k'],
       levelThresholds: [0, 100, 250, 500, 1000, 2000, 3500, 5000, 7500, 10000]
     },
+    EUR: {
+      code: 'EUR',
+      symbol: '€',
+      decimals: 2,
+      krwRate: 1500,
+      minHourly: 1,
+      minMonthly: 100,
+      minAllowance: 30,
+      defaultHourlyWage: 15,
+      defaultMonthlySalary: 3000,
+      defaultMonthlyAllowance: 400,
+      quickAdds: [10, 50, 100],
+      quickLabelsIntl: ['+€10', '+€50', '+€100'],
+      hourlyChips: [15, 20, 30, 45, 65],
+      monthlyChips: [2000, 3000, 4000, 5000, 6000],
+      monthlyChipLabelsIntl: ['€2k', '€3k', '€4k', '€5k', '€6k'],
+      allowanceChips: [150, 300, 400, 700, 1000],
+      allowanceChipLabelsIntl: ['€150', '€300', '€400', '€700', '€1k'],
+      levelThresholds: [0, 100, 250, 500, 1000, 2000, 3500, 5000, 7500, 10000]
+    },
     GBP: {
       code: 'GBP',
       symbol: '£',
@@ -82,6 +102,46 @@
       monthlyChipLabelsIntl: ['£2k', '£2.5k', '£3.5k', '£4.5k', '£6k'],
       allowanceChips: [150, 250, 400, 600, 1000],
       allowanceChipLabelsIntl: ['£150', '£250', '£400', '£600', '£1k'],
+      levelThresholds: [0, 100, 250, 500, 1000, 2000, 3500, 5000, 7500, 10000]
+    },
+    CAD: {
+      code: 'CAD',
+      symbol: 'C$',
+      decimals: 2,
+      krwRate: 1000,
+      minHourly: 1,
+      minMonthly: 100,
+      minAllowance: 30,
+      defaultHourlyWage: 22,
+      defaultMonthlySalary: 4000,
+      defaultMonthlyAllowance: 500,
+      quickAdds: [10, 50, 100],
+      quickLabelsIntl: ['+C$10', '+C$50', '+C$100'],
+      hourlyChips: [18, 22, 35, 55, 80],
+      monthlyChips: [2500, 3500, 4500, 6000, 8000],
+      monthlyChipLabelsIntl: ['C$2.5k', 'C$3.5k', 'C$4.5k', 'C$6k', 'C$8k'],
+      allowanceChips: [200, 350, 500, 800, 1200],
+      allowanceChipLabelsIntl: ['C$200', 'C$350', 'C$500', 'C$800', 'C$1.2k'],
+      levelThresholds: [0, 100, 250, 500, 1000, 2000, 3500, 5000, 7500, 10000]
+    },
+    AUD: {
+      code: 'AUD',
+      symbol: 'A$',
+      decimals: 2,
+      krwRate: 900,
+      minHourly: 1,
+      minMonthly: 100,
+      minAllowance: 30,
+      defaultHourlyWage: 28,
+      defaultMonthlySalary: 4500,
+      defaultMonthlyAllowance: 600,
+      quickAdds: [10, 50, 100],
+      quickLabelsIntl: ['+A$10', '+A$50', '+A$100'],
+      hourlyChips: [25, 28, 40, 60, 90],
+      monthlyChips: [3000, 4000, 5000, 7000, 9000],
+      monthlyChipLabelsIntl: ['A$3k', 'A$4k', 'A$5k', 'A$7k', 'A$9k'],
+      allowanceChips: [250, 400, 600, 1000, 1500],
+      allowanceChipLabelsIntl: ['A$250', 'A$400', 'A$600', 'A$1k', 'A$1.5k'],
       levelThresholds: [0, 100, 250, 500, 1000, 2000, 3500, 5000, 7500, 10000]
     },
     JPY: {
@@ -114,12 +174,12 @@
       minHourly: 10,
       minMonthly: 1000,
       minAllowance: 300,
-      defaultHourlyWage: 190,
+      defaultHourlyWage: 200,
       defaultMonthlySalary: 40000,
       defaultMonthlyAllowance: 6000,
       quickAdds: [300, 1000, 3000],
       quickLabelsIntl: ['+NT$300', '+NT$1k', '+NT$3k'],
-      hourlyChips: [190, 250, 400, 600, 800],
+      hourlyChips: [200, 250, 400, 600, 800],
       monthlyChips: [30000, 40000, 50000, 70000, 100000],
       monthlyChipLabelsZh: ['3萬', '4萬', '5萬', '7萬', '10萬'],
       monthlyChipLabelsIntl: ['30k', '40k', '50k', '70k', '100k'],
@@ -164,16 +224,24 @@
     return null;
   }
 
+  const EUROZONE_REGIONS = new Set([
+    'IE', 'DE', 'FR', 'IT', 'ES', 'NL', 'BE', 'AT', 'PT', 'FI',
+    'GR', 'LU', 'SK', 'SI', 'EE', 'LV', 'LT', 'CY', 'MT', 'HR'
+  ]);
+
   function detectCurrencyFromLocale(rawLocale, resolvedLang) {
     const s = String(rawLocale || '').trim().toUpperCase();
     const parts = s.split(/[-_]/);
     const region = parts.length >= 2 ? parts[parts.length - 1] : '';
     if (region === 'KR') return 'KRW';
     if (region === 'GB' || region === 'UK') return 'GBP';
+    if (EUROZONE_REGIONS.has(region)) return 'EUR';
+    if (region === 'CA') return 'CAD';
+    if (region === 'AU') return 'AUD';
     if (region === 'JP') return 'JPY';
     if (region === 'TW') return 'TWD';
     if (region === 'HK' || region === 'MO') return 'HKD';
-    if (region === 'US' || region === 'CA' || region === 'AU' || region === 'SG') return 'USD';
+    if (region === 'US' || region === 'SG') return 'USD';
     if (resolvedLang === 'ko') return 'KRW';
     if (resolvedLang === 'ja') return 'JPY';
     if (resolvedLang === 'zh-TW') return 'TWD';

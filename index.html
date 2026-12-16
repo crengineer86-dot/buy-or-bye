@@ -1737,7 +1737,10 @@
           <div class="grid grid-cols-3 gap-2">
             <button type="button" lang="en" data-set-cur="KRW" class="cur-choice-btn py-2 px-2 rounded-xl border-2 border-slate-200 text-[12.5px] font-bold text-[#191F28] bg-[#F8FAFC] hover:bg-[#EFF6FF] transition-colors cursor-pointer">₩ KRW</button>
             <button type="button" lang="en" data-set-cur="USD" class="cur-choice-btn py-2 px-2 rounded-xl border-2 border-slate-200 text-[12.5px] font-bold text-[#191F28] bg-[#F8FAFC] hover:bg-[#EFF6FF] transition-colors cursor-pointer">$ USD</button>
+            <button type="button" lang="en" data-set-cur="EUR" class="cur-choice-btn py-2 px-2 rounded-xl border-2 border-slate-200 text-[12.5px] font-bold text-[#191F28] bg-[#F8FAFC] hover:bg-[#EFF6FF] transition-colors cursor-pointer">€ EUR</button>
             <button type="button" lang="en" data-set-cur="GBP" class="cur-choice-btn py-2 px-2 rounded-xl border-2 border-slate-200 text-[12.5px] font-bold text-[#191F28] bg-[#F8FAFC] hover:bg-[#EFF6FF] transition-colors cursor-pointer">£ GBP</button>
+            <button type="button" lang="en" data-set-cur="CAD" class="cur-choice-btn py-2 px-2 rounded-xl border-2 border-slate-200 text-[12.5px] font-bold text-[#191F28] bg-[#F8FAFC] hover:bg-[#EFF6FF] transition-colors cursor-pointer">C$ CAD</button>
+            <button type="button" lang="en" data-set-cur="AUD" class="cur-choice-btn py-2 px-2 rounded-xl border-2 border-slate-200 text-[12.5px] font-bold text-[#191F28] bg-[#F8FAFC] hover:bg-[#EFF6FF] transition-colors cursor-pointer">A$ AUD</button>
             <button type="button" lang="en" data-set-cur="JPY" class="cur-choice-btn py-2 px-2 rounded-xl border-2 border-slate-200 text-[12.5px] font-bold text-[#191F28] bg-[#F8FAFC] hover:bg-[#EFF6FF] transition-colors cursor-pointer">¥ JPY</button>
             <button type="button" lang="en" data-set-cur="TWD" class="cur-choice-btn py-2 px-2 rounded-xl border-2 border-slate-200 text-[12.5px] font-bold text-[#191F28] bg-[#F8FAFC] hover:bg-[#EFF6FF] transition-colors cursor-pointer">NT$ TWD</button>
             <button type="button" lang="en" data-set-cur="HKD" class="cur-choice-btn py-2 px-2 rounded-xl border-2 border-slate-200 text-[12.5px] font-bold text-[#191F28] bg-[#F8FAFC] hover:bg-[#EFF6FF] transition-colors cursor-pointer">HK$ HKD</button>
@@ -2361,6 +2364,24 @@
             if (krwPerUse <= 6500) return '☕ Less than a £4 café coffee—worth it!';
             if (krwPerUse <= 15000) return '🍺 Like a £6.50 pub pint. Wait 48h first!';
             return '🛑 Step away—your bank account is begging!';
+          }
+          if (currentCurrency === 'EUR') {
+            if (krwPerUse <= 1500) return 'Cheaper than an espresso—green light! 🚀';
+            if (krwPerUse <= 7000) return '☕ Less than a €4.50 café coffee—worth it!';
+            if (krwPerUse <= 18000) return '📺 Like a €14 subscription. Wait 48h in cart!';
+            return '🛑 Hard pass. Future clutter in your closet!';
+          }
+          if (currentCurrency === 'CAD') {
+            if (krwPerUse <= 1500) return 'Cheaper than a soda—green light! 🚀';
+            if (krwPerUse <= 8500) return '☕ Less than a C$6 latte. Honestly, buy it!';
+            if (krwPerUse <= 22000) return '📺 Like C$17 Netflix. Wait 48h in cart!';
+            return '🛑 Hard pass. Future clutter in your closet!';
+          }
+          if (currentCurrency === 'AUD') {
+            if (krwPerUse <= 1500) return 'Cheaper than a soda—green light! 🚀';
+            if (krwPerUse <= 8500) return '☕ Less than an A$6 flat white—buy it!';
+            if (krwPerUse <= 22000) return '📺 Like A$18 Netflix. Wait 48h in cart!';
+            return '🛑 Hard pass. Future clutter in your closet!';
           }
           if (krwPerUse <= 1500) return 'Cheaper than a soda—green light! 🚀';
           if (krwPerUse <= 8500) return '☕ Less than a $6 latte. Honestly, buy it!';
